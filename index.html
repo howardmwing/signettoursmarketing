@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>出團銷售追蹤與宣傳優先建議</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #e3e6ea;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --orange: #ea580c;
+    --orange-bg: #fff7ed;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --gray-bg: #f3f4f6;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --dark: #111827;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 20px 24px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
+  .tabbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 2px solid var(--border); padding-bottom: 0; position: sticky; top: 0; background: var(--bg); z-index: 5; padding-top: 4px; }
+  .tab-btn {
+    border: none; background: transparent; padding: 9px 16px; font-size: 14px; font-weight: 600;
+    color: var(--muted); cursor: pointer; border-radius: 8px 8px 0 0; border-bottom: 3px solid transparent;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom: 3px solid var(--accent); background: var(--card); }
+
+  .summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 18px; min-width: 130px;
+  }
+  .stat .num { font-size: 22px; font-weight: 700; }
+  .stat .label { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .stat.red .num { color: var(--red); }
+  .stat.orange .num { color: var(--orange); }
+  .stat.green .num { color: var(--green); }
+  .stat.dark .num { color: var(--dark); }
+
+  .lamp-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .lamp {
+    border-radius: 10px; padding: 10px 14px; min-width: 150px; border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .lamp.dim { opacity: 0.45; filter: grayscale(0.6); }
+  .lamp.lit.green { border-color: var(--green); background: var(--green-bg); }
+  .lamp.lit.orange { border-color: var(--orange); background: var(--orange-bg); }
+  .lamp.lit.red { border-color: var(--red); background: var(--red-bg); }
+  .lamp.lit.gray { border-color: var(--border); background: var(--gray-bg); }
+  .lamp-code { font-size: 12px; font-weight: 700; }
+  .lamp-code .code-tag { margin-right: 4px; }
+  .lamp-name { font-size: 12px; color: var(--muted); margin: 2px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+  .lamp-count { font-size: 18px; font-weight: 700; }
+  .lamp-sub { font-size: 11px; color: var(--muted); }
+
+  section { margin-bottom: 28px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+  .section-head h2 { font-size: 16px; margin: 0; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  button {
+    font-family: inherit; font-size: 13px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); border-radius: 7px;
+    padding: 6px 12px; cursor: pointer;
+  }
+  button:hover { background: var(--gray-bg); }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: #1d4ed8; }
+  button.danger { color: var(--red); }
+  button.small { padding: 3px 8px; font-size: 12px; }
+
+  label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+  thead th {
+    text-align: left; font-size: 12px; color: var(--muted); font-weight: 600;
+    padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--gray-bg);
+    white-space: nowrap;
+  }
+  thead th.sortable { cursor: pointer; user-select: none; }
+  thead th.sortable:hover { color: var(--accent); }
+  tbody td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.muted-row { opacity: 0.55; }
+  td.drag-handle { cursor: grab; text-align: center; color: var(--muted); width: 22px; user-select: none; font-size: 14px; }
+  td.drag-handle:active { cursor: grabbing; }
+  tr.drag-over td { border-top: 2px solid var(--accent); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+    border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .badge.giveup { color: #fff; background: var(--dark); }
+  .badge.push { color: var(--orange); background: var(--orange-bg); }
+  .badge.ok { color: var(--green); background: var(--green-bg); }
+  .badge.full { color: var(--muted); background: var(--gray-bg); }
+  .badge.past { color: var(--muted); background: var(--gray-bg); }
+  .badge.eng { color: var(--blue); background: var(--blue-bg); }
+  .badge.zh { color: var(--purple); background: var(--purple-bg); }
+  .badge.nodata { color: var(--muted); background: var(--gray-bg); }
+  .badge.deposit-ok { color: var(--muted); background: var(--gray-bg); }
+  .badge.deposit-warn { color: var(--orange); background: var(--orange-bg); }
+  .badge.deposit-over { color: #fff; background: var(--red); }
+  .badge.auto { color: var(--blue); background: var(--blue-bg); }
+  .badge.manual { color: var(--muted); background: var(--gray-bg); }
+
+  .remaining { color: var(--red); font-weight: 700; }
+  .remaining.zero { color: var(--muted); font-weight: 500; }
+  .delta-pos { color: var(--green); font-weight: 700; }
+  .delta-neg { color: var(--red); font-weight: 700; }
+  .delta-zero { color: var(--muted); }
+  .changelog-table td.cl-time { white-space: nowrap; color: var(--muted); font-size: 12px; }
+  .changelog-note-textarea { width: 240px; min-height: 60px; resize: vertical; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; }
+  .card-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .code-tag {
+    display: inline-block; background: var(--gray-bg); border-radius: 5px; padding: 1px 6px;
+    font-size: 11px; color: var(--muted); margin-right: 6px; font-weight: 600;
+  }
+
+  .inline-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .inline-form input[type=text], .inline-form input[type=date], .inline-form input[type=number] {
+    border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 13px; font-family: inherit;
+  }
+  input[type=date] { width: 132px; }
+  input[type=number].room-input { width: 60px; }
+  input[type=text].note-input { width: 110px; }
+  input.quick-date { width: 148px; display: block; margin-top: 4px; font-size: 11px; }
+
+  .empty-hint { color: var(--muted); font-size: 13px; padding: 18px; text-align: center; background: var(--card); border: 1px dashed var(--border); border-radius: 10px; }
+
+  .add-tour-form {
+    display: none; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px;
+  }
+  .add-tour-form.open { display: block; }
+  .add-tour-form .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+  .add-tour-form input { border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 13px; font-family: inherit; }
+  .field-w-bor { width: 70px; } .field-w-code { width: 70px; } .field-w-name { width: 260px; } .field-w-days { width: 90px; }
+
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 30px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .assumption { background: var(--blue-bg); border: 1px solid var(--blue); color: #1e3a8a; border-radius: 8px; padding: 10px 14px; font-size: 12px; margin-bottom: 16px; }
+
+  .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 900px) { .analysis-grid { grid-template-columns: 1fr; } }
+  .chart-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; height: 300px; }
+  .chart-box h3 { font-size: 13px; margin: 0 0 8px; }
+  .chart-canvas-wrap { height: 250px; position: relative; }
+  .corr-cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .corr-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; min-width: 220px; flex: 1; }
+  .corr-card .title { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .corr-card .value { font-size: 15px; font-weight: 700; }
+  .price-row { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .price-row input { width: 90px; }
+
+  .category-row td { font-weight: 700; padding: 6px 10px; }
+  .region-chip { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; margin-right: 6px; }
+  .tour-drag-handle { display: inline-block; font-size: 14px; color: var(--muted); cursor: grab; }
+  .tour-drag-handle:active { cursor: grabbing; }
+  .card.tour-drag-over { outline: 2px dashed var(--accent); outline-offset: 2px; }
+  .launch-complete-row td { background: var(--green-bg); }
+  .launch-table th, .launch-table td { text-align: center; }
+  .launch-table td.launch-name-cell, .launch-table th.launch-name-th { text-align: left; }
+  .launch-subheader-row th { background: var(--gray-bg); color: var(--muted); font-size: 12px; font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .launch-remark-input { width: 130px; }
+  .launch-expected-input { width: 110px; }
+  .remark-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .remark-badge.rb-live { background: #fef08a; color: #713f12; }
+  .remark-badge.rb-paused { background: #d1d5db; color: #374151; }
+  .remark-badge.rb-fix { color: var(--blue); }
+  .remark-badge.rb-progress { color: var(--blue); }
+  .remark-badge.rb-other { color: var(--muted); }
+  .remark-badge:empty { display: none; }
+
+  .heatmap-wrap { overflow-x: auto; }
+  .heatmap-table { border-collapse: collapse; width: 100%; min-width: 760px; }
+  .heatmap-table th, .heatmap-table td { border: 1px solid var(--border); padding: 4px 6px; text-align: center; font-size: 11px; }
+  .heatmap-table th { background: var(--gray-bg); color: var(--muted); font-weight: 600; }
+  .heatmap-table td.hm-name { text-align: left; white-space: nowrap; font-weight: 600; }
+  .heatmap-table tr.hm-total td { background: var(--gray-bg); font-weight: 700; }
+  .hm-cell-0 { background: transparent; }
+  .hm-cell-1 { background: #fbcfe8; }
+  .hm-cell-2 { background: #f472b6; color: #fff; }
+  .hm-cell-3 { background: #db2777; color: #fff; }
+  .hm-pct-low { background: #fecaca !important; }
+  .hm-pct-mid { background: #fde68a !important; }
+  .hm-pct-high { background: #bbf7d0 !important; }
+  .hm-pct-full { background: #16a34a !important; color: #fff; font-weight: 700; }
+
+  .banner-msg { background: #fff7ed; border: 1px solid var(--orange); color: #7c2d12; border-radius: 8px; padding: 10px 14px; font-size: 12px; margin-bottom: 16px; }
+  #syncModeControl button { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>出團銷售追蹤 &amp; 宣傳優先建議</h1>
+  <div class="sub" id="todayLine"></div>
+  <div id="syncBanner"></div>
+  <div id="syncModeControl" style="margin-bottom:10px;"></div>
+
+  <div class="tabbar" id="tabBar"></div>
+  <div id="tabContent"></div>
+
+  <footer>資料存在本機瀏覽器（若已設定共用資料庫則同步到雲端）。建議定期到「團期資料管理」按「備份」下載一份 JSON 存檔。</footer>
+</div>
+
+<script>
+/* =========================================================================
+   選用：共用資料庫設定（Supabase）
+   ---------------------------------------------------------------------
+   留空 = 只用瀏覽器本機儲存（每個人各自獨立，不會同步）。
+   填好下面兩個值 = 大家看到同一份資料，你改的同事馬上看得到（幾秒內）。
+   設定步驟請看對話裡的說明文件。
+   ========================================================================= */
+const SUPABASE_URL = 'https://tkilwhmhrrnychwybgvo.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_E38WOK0beBdkoywC5N4v0g_9kqfXx6A';  // Supabase 專案的 anon public key
+
+const STORAGE_KEY = 'travel_tour_sales_tracker_v5';
+
+function uid() {
+  return (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+}
+
+function defaultLaunch() {
+  return {
+    remark: '', banner: false, map: false, highlights: false, valueExp: false,
+    dailyItinerary: false, hotels: false, beforeBooking: false, dateAndFee: false,
+    gotRooms: false, quote: false, sop: false, expectedLaunch: ''
+  };
+}
+const DEFAULT_LAUNCH_YEAR = '2028';
+
+// 地區分類選項，用在「團期資料管理」編輯畫面讓使用者直接勾選，
+// 「上線進度」頁面就會依此自動分組，不需要每次額外告知。
+const REGION_OPTIONS = ['歐洲', '非洲', '紐澳', '中國', '日本', '亞洲'];
+
+// 依「部門」分色：歐洲／非洲／紐澳 是同一個部門，用同一色；中國、日本、亞洲
+// 各自獨立一色。這份色票統一套用在「團期資料管理」卡片、「全年度出團月份總覽」
+// 列底色、地區勾選按鈕、以及「上線進度」的分類列顏色，維持全站一致的視覺分組。
+const REGION_COLORS = {
+  '歐洲': { bg: '#fdba74', text: '#7c2d12', light: '#fff7ed' },
+  '非洲': { bg: '#fdba74', text: '#7c2d12', light: '#fff7ed' },
+  '紐澳': { bg: '#fdba74', text: '#7c2d12', light: '#fff7ed' },
+  '中國': { bg: '#fca5a5', text: '#7f1d1d', light: '#fef2f2' },
+  '日本': { bg: '#f9a8d4', text: '#831843', light: '#fdf2f8' },
+  '亞洲': { bg: '#86efac', text: '#14532d', light: '#f0fdf4' }
+};
+const REGION_COLOR_DEFAULT = { bg: '#d1d5db', text: '#374151', light: '#f9fafb' };
+function regionColor(cat) {
+  return REGION_COLORS[cat] || REGION_COLOR_DEFAULT;
+}
+
+// 部門篩選（團期資料管理／訂單異動日誌／各年度分頁／上線進度月份總覽共用同一套邏輯）：
+// 全部團／中國／日本／亞洲／歐非紐澳（歐洲＋非洲＋紐澳算同一個部門，跟色票分組邏輯一致）。
+const REGION_FILTER_OPTIONS = ['all', '中國', '日本', '亞洲', '歐非紐澳'];
+function regionFilterLabel(key) { return key === 'all' ? '全部團' : key; }
+function regionFilterMatches(catLike, filter) {
+  const cat = (catLike && catLike.category) || '';
+  if (filter === 'all') return true;
+  if (filter === '歐非紐澳') return ['歐洲', '非洲', '紐澳'].includes(cat);
+  return cat === filter;
+}
+function regionFilterBtnStyle(key, active) {
+  if (key === 'all') {
+    return active ? 'background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;' : '';
+  }
+  const c = key === '歐非紐澳' ? regionColor('歐洲') : regionColor(key);
+  return active
+    ? `background:${c.bg};color:${c.text};border-color:${c.bg};font-weight:700;`
+    : `background:${c.light};color:${c.text};border-color:${c.light};`;
+}
+function renderRegionFilterButtons(current, onclickName) {
+  return REGION_FILTER_OPTIONS.map(key => {
+    const active = current === key;
+    return `<button type="button" class="small" style="${regionFilterBtnStyle(key, active)}" onclick="${onclickName}('${key}')">${regionFilterLabel(key)}</button>`;
+  }).join('');
+}
+function findTourByBorCode(bor, code) {
+  return state.tours.find(t => (t.bor || '').toUpperCase() === (bor || '').toUpperCase() && (t.code || '').toUpperCase() === (code || '').toUpperCase());
+}
+
+// 訂單異動日誌用的「異動類型」篩選：全部異動／已售異動(sold欄位)／房數調整(totalRooms欄位)。
+const FIELD_FILTER_OPTIONS = [['all','全部異動'], ['sold','已售異動'], ['totalRooms','房數調整']];
+function renderFieldFilterButtons(current, onclickName) {
+  return FIELD_FILTER_OPTIONS.map(([key, label]) => {
+    const active = current === key;
+    return `<button type="button" class="small ${active ? 'primary' : ''}" onclick="${onclickName}('${key}')">${label}</button>`;
+  }).join('');
+}
+
+// Authoritative 2027 product catalog (corrected region/tour codes as given
+// directly by the user), used to seed a fresh install AND to reconcile any
+// older/placeholder product list from earlier in this tool's development —
+// see migrateOld().
+const CANONICAL_TOURS = [
+  { bor: 'GB',  code: '',     name: '英國',                     daysNum: 18, price2027: '' },
+  { bor: 'PSP', code: 'G3',   name: '葡萄牙・西班牙',             daysNum: 14, price2027: 9800 },
+  { bor: 'ISL', code: 'A2',   name: '冰島環島',                 daysNum: 11, price2027: 7800 },
+  { bor: 'HAC', code: 'H1',   name: '奧地利・捷克・匈牙利',         daysNum: 14, price2027: 10600 },
+  { bor: 'NLB', code: 'L2',   name: '盧森堡・比利時・荷蘭',        daysNum: 12, price2027: 9550 },
+  { bor: 'CHE', code: 'E1',   name: '瑞士',                     daysNum: 12, price2027: 12500 },
+  { bor: 'GRC', code: 'L1',   name: '希臘',                     daysNum: 12, price2027: 7950 },
+  { bor: 'GRC', code: 'E1',   name: '希臘＋Emerald',             daysNum: 18, price2027: 16900 },
+  { bor: 'GRC', code: 'R3R4', name: '希臘＋Ritz',                daysNum: 16, price2027: 18900 },
+  { bor: 'HRS', code: 'W1',   name: '克羅埃西亞・斯洛維尼亞',       daysNum: 11, price2027: 6500 },
+  { bor: 'NOC', code: 'T1',   name: '北歐極光',                  daysNum: 10, price2027: 10200 },
+  { bor: 'NOC', code: 'N2',   name: '挪威',                     daysNum: 13, price2027: 11300 },
+  { bor: 'SPF', code: 'L3',   name: '北西班牙・普羅旺斯',           daysNum: 13, price2027: 10500 }
+];
+
+function makeCanonicalTour(spec) {
+  const pricesByYear = {};
+  if (spec.price2027 !== '' && spec.price2027 !== null && spec.price2027 !== undefined) {
+    pricesByYear['2027'] = spec.price2027;
+  }
+  const launchByYear = {};
+  launchByYear[DEFAULT_LAUNCH_YEAR] = defaultLaunch();
+  return {
+    id: uid(), bor: spec.bor, code: spec.code, name: spec.name, daysNum: spec.daysNum,
+    category: '歐洲', pricesByYear, batches: [], launchByYear, activeMonths: new Array(12).fill(false),
+    hotelDeadlines: [], noDepositPressure: false
+  };
+}
+
+function defaultData() {
+  return {
+    tours: CANONICAL_TOURS.map(makeCanonicalTour),
+    catalogResetV1: true
+  };
+}
+
+function yearOf(str) {
+  if (!str) return null;
+  const y = parseInt(str.split('-')[0], 10);
+  return isNaN(y) ? null : y;
+}
+
+function migrateOld(parsed) {
+  (parsed.tours || []).forEach(t => {
+    if (t.daysNum === undefined || t.daysNum === null) {
+      const m = (t.days || '').match(/(\d+)\s*天/);
+      t.daysNum = m ? parseInt(m[1], 10) : '';
+    }
+    if (!t.pricesByYear) {
+      t.pricesByYear = {};
+      (t.batches || []).forEach(b => {
+        if (b.price !== undefined && b.price !== '' && b.price !== null) {
+          const y = yearOf(b.depart);
+          if (y && t.pricesByYear[String(y)] === undefined) {
+            t.pricesByYear[String(y)] = b.price;
+          }
+        }
+      });
+    }
+    if (t.category === undefined) t.category = '歐洲';
+    if (t.launch && !t.launchByYear) {
+      t.launchByYear = {};
+      t.launchByYear[DEFAULT_LAUNCH_YEAR] = Object.assign(defaultLaunch(), t.launch);
+      delete t.launch;
+    }
+    if (!t.launchByYear) t.launchByYear = {};
+    if (!t.launchByYear[DEFAULT_LAUNCH_YEAR]) t.launchByYear[DEFAULT_LAUNCH_YEAR] = defaultLaunch();
+    Object.keys(t.launchByYear).forEach(y => {
+      t.launchByYear[y] = Object.assign(defaultLaunch(), t.launchByYear[y]);
+    });
+    if (!Array.isArray(t.activeMonths) || t.activeMonths.length !== 12) {
+      t.activeMonths = new Array(12).fill(false);
+    }
+    if (!Array.isArray(t.hotelDeadlines)) t.hotelDeadlines = [];
+    if (t.noDepositPressure === undefined) t.noDepositPressure = false;
+    (t.batches || []).forEach(b => {
+      if (b.totalRooms === undefined) {
+        if (b.remaining !== undefined && b.remaining !== '' && b.remaining !== null) {
+          b.totalRooms = b.remaining;
+          b.sold = 0;
+        } else {
+          b.totalRooms = '';
+          b.sold = '';
+        }
+      }
+      if (b.sold === undefined) b.sold = '';
+      if (b.isFirstRun === undefined) b.isFirstRun = false;
+      delete b.remaining;
+      delete b.price;
+    });
+  });
+
+  if (!parsed.catalogResetV1) {
+    const byKey = {};
+    (parsed.tours || []).forEach(t => { byKey[`${(t.bor||'').toUpperCase()}|${(t.code||'').toUpperCase()}`] = t; });
+    parsed.tours = CANONICAL_TOURS.map(spec => {
+      const key = `${spec.bor.toUpperCase()}|${spec.code.toUpperCase()}`;
+      const existing = byKey[key];
+      const fresh = makeCanonicalTour(spec);
+      if (!existing) return fresh;
+      existing.name = spec.name;
+      existing.daysNum = spec.daysNum;
+      existing.category = '歐洲';
+      existing.pricesByYear = existing.pricesByYear || {};
+      if ((existing.pricesByYear['2027'] === undefined || existing.pricesByYear['2027'] === '') && fresh.pricesByYear['2027'] !== undefined) {
+        existing.pricesByYear['2027'] = fresh.pricesByYear['2027'];
+      }
+      if (!existing.launchByYear) existing.launchByYear = fresh.launchByYear;
+      if (!Array.isArray(existing.activeMonths) || existing.activeMonths.length !== 12) existing.activeMonths = fresh.activeMonths;
+      return existing;
+    });
+    parsed.catalogResetV1 = true;
+  }
+
+  if (!parsed.cheBatchesSeededV1) {
+    const che = (parsed.tours || []).find(t => (t.bor || '').toUpperCase() === 'CHE');
+    if (che) {
+      const CHE_BATCHES_2027 = [
+        { depart: '2027-06-01', ret: '2027-06-12', totalRooms: 0,  sold: 0 },
+        { depart: '2027-06-08', ret: '2027-06-19', totalRooms: 12, sold: 2 },
+        { depart: '2027-06-22', ret: '2027-07-03', totalRooms: 12, sold: 2 },
+        { depart: '2027-08-24', ret: '2027-09-04', totalRooms: 12, sold: 0 },
+        { depart: '2027-08-31', ret: '2027-09-11', totalRooms: 12, sold: 0 },
+        { depart: '2027-09-07', ret: '2027-09-18', totalRooms: 12, sold: 0 },
+        { depart: '2027-09-14', ret: '2027-09-25', totalRooms: 12, sold: 5 },
+        { depart: '2027-09-21', ret: '2027-10-02', totalRooms: 12, sold: 0 }
+      ];
+      if (!che.batches) che.batches = [];
+      const existingDeparts = new Set(che.batches.map(b => b.depart));
+      CHE_BATCHES_2027.forEach(spec => {
+        if (!existingDeparts.has(spec.depart)) {
+          che.batches.push({
+            id: uid(), depart: spec.depart, return: spec.ret, totalRooms: spec.totalRooms,
+            sold: spec.sold, isEnglish: false, isFirstRun: false, note: ''
+          });
+        }
+      });
+    }
+    parsed.cheBatchesSeededV1 = true;
+  }
+
+  if (!parsed.bulkBatchSeedV1) {
+    const BULK_BATCH_DATA = [
+      { bor: 'DZT', code: '', name: 'DZT（待補產品名稱）', daysNum: 13, batches: [
+        { depart: '2027-03-13', ret: '2027-03-25', totalRooms: 12, sold: 12 },
+        { depart: '2027-10-02', ret: '2027-10-14', totalRooms: 12, sold: 8 },
+        { depart: '2027-10-23', ret: '2027-11-04', totalRooms: 12, sold: 3 }
+      ]},
+      { bor: 'GRC', code: 'L', batches: [
+        { depart: '2027-04-14', ret: '2027-04-25', totalRooms: 12, sold: 4 },
+        { depart: '2027-04-21', ret: '2027-05-02', totalRooms: 12, sold: 0 },
+        { depart: '2027-09-15', ret: '2027-09-26', totalRooms: 12, sold: 1 },
+        { depart: '2027-09-22', ret: '2027-10-03', totalRooms: 12, sold: 2 }
+      ]},
+      { bor: 'GRC', code: 'R', batches: [
+        { depart: '2027-05-07', ret: '2027-05-22', totalRooms: 12, sold: 12 },
+        { depart: '2027-05-16', ret: '2027-05-31', totalRooms: 12, sold: 12 }
+      ]},
+      { bor: 'GRC', code: 'E', batches: [
+        { depart: '2027-06-09', ret: '2027-06-26', totalRooms: 8, sold: 0 },
+        { depart: '2027-10-06', ret: '2027-10-23', totalRooms: 8, sold: 0 }
+      ]},
+      { bor: 'HAC', code: '', batches: [
+        { depart: '2027-05-09', ret: '2027-05-22', totalRooms: 12, sold: 0 },
+        { depart: '2027-05-23', ret: '2027-06-05', totalRooms: 12, sold: 12 },
+        { depart: '2027-06-06', ret: '2027-06-19', totalRooms: 12, sold: 5 },
+        { depart: '2027-06-20', ret: '2027-07-03', totalRooms: 12, sold: 2 },
+        { depart: '2027-10-03', ret: '2027-10-16', totalRooms: 12, sold: 12 },
+        { depart: '2027-10-17', ret: '2027-10-30', totalRooms: 12, sold: 0 }
+      ]},
+      { bor: 'HRS', code: 'W1', batches: [
+        { depart: '2027-05-03', ret: '2027-05-13', totalRooms: 12, sold: 0 },
+        { depart: '2027-05-10', ret: '2027-05-20', totalRooms: 12, sold: 0 },
+        { depart: '2027-05-17', ret: '2027-05-27', totalRooms: 12, sold: 4 },
+        { depart: '2027-05-24', ret: '2027-06-03', totalRooms: 12, sold: 0 },
+        { depart: '2027-05-31', ret: '2027-06-10', totalRooms: 12, sold: 0 },
+        { depart: '2027-06-07', ret: '2027-06-17', totalRooms: 12, sold: 1 },
+        { depart: '2027-06-14', ret: '2027-06-24', totalRooms: 12, sold: 0 },
+        { depart: '2027-06-21', ret: '2027-07-01', totalRooms: 12, sold: 0 },
+        { depart: '2027-09-06', ret: '2027-09-16', totalRooms: 12, sold: 2 },
+        { depart: '2027-09-13', ret: '2027-09-23', totalRooms: 12, sold: 0 },
+        { depart: '2027-09-20', ret: '2027-09-30', totalRooms: 12, sold: 0 },
+        { depart: '2027-09-27', ret: '2027-10-07', totalRooms: 12, sold: 0 },
+        { depart: '2027-10-04', ret: '2027-10-14', totalRooms: 12, sold: 2 },
+        { depart: '2027-10-11', ret: '2027-10-21', totalRooms: 12, sold: 4 },
+        { depart: '2027-10-18', ret: '2027-10-28', totalRooms: 12, sold: 0 }
+      ]},
+      { bor: 'ISL', code: 'A2', batches: [
+        { depart: '2027-05-24', ret: '2027-06-03', totalRooms: 12, sold: 0 },
+        { depart: '2027-05-31', ret: '2027-06-10', totalRooms: 12, sold: 7 },
+        { depart: '2027-06-07', ret: '2027-06-17', totalRooms: 12, sold: 0, note: '狀態:Pending' },
+        { depart: '2027-06-14', ret: '2027-06-24', totalRooms: 12, sold: 2 },
+        { depart: '2027-06-21', ret: '2027-07-01', totalRooms: 12, sold: 1 },
+        { depart: '2027-06-28', ret: '2027-07-08', totalRooms: 12, sold: 0, isEnglish: true, note: '狀態:Pending' },
+        { depart: '2027-07-12', ret: '2027-07-22', totalRooms: 12, sold: 2, isEnglish: true },
+        { depart: '2027-07-26', ret: '2027-08-05', totalRooms: 13, sold: 13 },
+        { depart: '2027-08-17', ret: '2027-08-27', totalRooms: 12, sold: 12 }
+      ]},
+      { bor: 'NLB', code: 'L1', batches: [
+        { depart: '2027-03-31', ret: '2027-04-11', totalRooms: 12, sold: 4 },
+        { depart: '2027-04-07', ret: '2027-04-18', totalRooms: 12, sold: 4 },
+        { depart: '2027-04-14', ret: '2027-04-25', totalRooms: 12, sold: 4 },
+        { depart: '2027-04-21', ret: '2027-05-02', totalRooms: 12, sold: 1 }
+      ]},
+      { bor: 'NOC', code: 'A', batches: [
+        { depart: '2027-03-07', ret: '2027-03-16', totalRooms: 12, sold: 6 },
+        { depart: '2027-03-19', ret: '2027-03-28', totalRooms: 12, sold: 12 }
+      ]},
+      { bor: 'NOC', code: 'N', batches: [
+        { depart: '2027-06-06', ret: '2027-06-18', totalRooms: 12, sold: 2 },
+        { depart: '2027-06-20', ret: '2027-07-02', totalRooms: 12, sold: 1 },
+        { depart: '2027-07-04', ret: '2027-07-16', totalRooms: 12, sold: 0 },
+        { depart: '2027-08-15', ret: '2027-08-27', totalRooms: 12, sold: 2 }
+      ]},
+      { bor: 'PSP', code: '', batches: [
+        { depart: '2027-04-15', ret: '2027-04-28', totalRooms: 12, sold: 6 },
+        { depart: '2027-05-06', ret: '2027-05-19', totalRooms: 12, sold: 3 },
+        { depart: '2027-06-17', ret: '2027-06-30', totalRooms: 12, sold: 0, isEnglish: true },
+        { depart: '2027-09-09', ret: '2027-09-22', totalRooms: 12, sold: 0, isEnglish: true },
+        { depart: '2027-09-23', ret: '2027-10-06', totalRooms: 12, sold: 3 },
+        { depart: '2027-11-04', ret: '2027-11-17', totalRooms: 12, sold: 0 }
+      ]},
+      { bor: 'SPF', code: '', batches: [
+        { depart: '2027-04-19', ret: '2027-05-01', totalRooms: 12, sold: 4 },
+        { depart: '2027-06-07', ret: '2027-06-19', totalRooms: 12, sold: 2 },
+        { depart: '2027-08-30', ret: '2027-09-11', totalRooms: 12, sold: 2 }
+      ]},
+      { bor: 'SZN', code: '', name: 'SZN（待補產品名稱）', daysNum: 17, batches: [
+        { depart: '2027-06-29', ret: '2027-07-15', totalRooms: 13, sold: 13 },
+        { depart: '2027-07-13', ret: '2027-07-29', totalRooms: 12, sold: 12 },
+        { depart: '2027-07-27', ret: '2027-08-12', totalRooms: 12, sold: 12 },
+        { depart: '2027-08-10', ret: '2027-08-26', totalRooms: 12, sold: 12 },
+        { depart: '2027-08-17', ret: '2027-09-02', totalRooms: 12, sold: 12 },
+        { depart: '2027-08-31', ret: '2027-09-16', totalRooms: 12, sold: 12 }
+      ]}
+    ];
+    BULK_BATCH_DATA.forEach(spec => {
+      const key = `${spec.bor.toUpperCase()}|${(spec.code || '').toUpperCase()}`;
+      let tour = (parsed.tours || []).find(t => `${(t.bor || '').toUpperCase()}|${(t.code || '').toUpperCase()}` === key);
+      if (!tour) {
+        const launchByYear = {};
+        launchByYear[DEFAULT_LAUNCH_YEAR] = defaultLaunch();
+        tour = {
+          id: uid(), bor: spec.bor, code: spec.code || '', name: spec.name || spec.bor,
+          daysNum: spec.daysNum || '', category: '歐洲',
+          pricesByYear: {}, batches: [], launchByYear, activeMonths: new Array(12).fill(false), hotelDeadlines: [], noDepositPressure: false
+        };
+        parsed.tours.push(tour);
+      }
+      if (!tour.batches) tour.batches = [];
+      const existingDeparts = new Set(tour.batches.map(b => b.depart));
+      spec.batches.forEach(b => {
+        if (!existingDeparts.has(b.depart)) {
+          tour.batches.push({
+            id: uid(), depart: b.depart, return: b.ret, totalRooms: b.totalRooms,
+            sold: b.sold, isEnglish: !!b.isEnglish, isFirstRun: false, note: b.note || ''
+          });
+        }
+      });
+    });
+    parsed.bulkBatchSeedV1 = true;
+  }
+
+  if (!parsed.dztSznNamedV1) {
+    const dzt = (parsed.tours || []).find(t => (t.bor || '').toUpperCase() === 'DZT');
+    if (dzt && dzt.name === 'DZT（待補產品名稱）') {
+      dzt.name = '阿爾及利亞・突尼西亞風情遊';
+      dzt.pricesByYear = dzt.pricesByYear || {};
+      if (dzt.pricesByYear['2027'] === undefined || dzt.pricesByYear['2027'] === '') dzt.pricesByYear['2027'] = 6200;
+    }
+    const szn = (parsed.tours || []).find(t => (t.bor || '').toUpperCase() === 'SZN');
+    if (szn && szn.name === 'SZN（待補產品名稱）') {
+      szn.name = '非洲南部五國風情遊';
+      szn.pricesByYear = szn.pricesByYear || {};
+      if (szn.pricesByYear['2027'] === undefined || szn.pricesByYear['2027'] === '') szn.pricesByYear['2027'] = 16300;
+    }
+    parsed.dztSznNamedV1 = true;
+  }
+
+  if (!parsed.extraProductsV1) {
+    const EXTRA_PRODUCTS = [
+      { bor: 'NZA', code: 'N2', name: '紐西蘭', daysNum: 9, batches: [
+        { depart: '2027-04-01', ret: '2027-04-09', totalRooms: 12, sold: 0, note: '狀態:Pending' },
+        { depart: '2027-04-22', ret: '2027-04-30', totalRooms: 12, sold: 9 },
+        { depart: '2027-09-22', ret: '2027-09-30', totalRooms: 12, sold: 1 },
+        { depart: '2027-09-29', ret: '2027-10-07', totalRooms: 12, sold: 7 },
+        { depart: '2027-10-20', ret: '2027-10-28', totalRooms: 12, sold: 2 },
+        { depart: '2027-10-27', ret: '2027-11-04', totalRooms: 12, sold: 5 }
+      ]},
+      { bor: 'NZA', code: 'U1', name: '澳洲', daysNum: 11, batches: [
+        { depart: '2027-04-10', ret: '2027-04-20', totalRooms: 7, sold: 2 },
+        { depart: '2027-05-01', ret: '2027-05-11', totalRooms: 7, sold: 7 },
+        { depart: '2027-05-15', ret: '2027-05-25', totalRooms: 7, sold: 0 },
+        { depart: '2027-09-11', ret: '2027-09-21', totalRooms: 7, sold: 1 },
+        { depart: '2027-09-18', ret: '2027-09-28', totalRooms: 7, sold: 7 },
+        { depart: '2027-10-09', ret: '2027-10-19', totalRooms: 7, sold: 6 },
+        { depart: '2027-10-16', ret: '2027-10-26', totalRooms: 7, sold: 7 }
+      ]},
+      { bor: 'TUR', code: 'T2', name: '土耳其', daysNum: 13, batches: [
+        { depart: '2027-04-04', ret: '2027-04-16', totalRooms: 12, sold: 0 },
+        { depart: '2027-04-11', ret: '2027-04-23', totalRooms: 12, sold: 1 },
+        { depart: '2027-04-18', ret: '2027-04-30', totalRooms: 12, sold: 0, isEnglish: true },
+        { depart: '2027-04-25', ret: '2027-05-07', totalRooms: 12, sold: 3 },
+        { depart: '2027-05-02', ret: '2027-05-14', totalRooms: 12, sold: 0, isEnglish: true },
+        { depart: '2027-05-23', ret: '2027-06-04', totalRooms: 12, sold: 2 },
+        { depart: '2027-09-05', ret: '2027-09-17', totalRooms: 12, sold: 1 },
+        { depart: '2027-09-12', ret: '2027-09-24', totalRooms: 12, sold: 0 },
+        { depart: '2027-09-19', ret: '2027-10-01', totalRooms: 12, sold: 0, isEnglish: true },
+        { depart: '2027-09-26', ret: '2027-10-08', totalRooms: 12, sold: 0 },
+        { depart: '2027-10-03', ret: '2027-10-15', totalRooms: 12, sold: 1 },
+        { depart: '2027-10-10', ret: '2027-10-22', totalRooms: 12, sold: 5 }
+      ]},
+      { bor: 'KET', code: 'K2', name: '肯亞・坦尚尼亞', daysNum: '', batches: [] },
+      { bor: 'AEE', code: 'D3', name: '杜拜・埃及', daysNum: '', batches: [] },
+      { bor: 'AEE', code: 'E3', name: '埃及', daysNum: '', batches: [] },
+      { bor: 'MAR', code: 'C2', name: '摩洛哥', daysNum: '', batches: [] }
+    ];
+    EXTRA_PRODUCTS.forEach(spec => {
+      const key = `${spec.bor.toUpperCase()}|${(spec.code || '').toUpperCase()}`;
+      let tour = (parsed.tours || []).find(t => `${(t.bor || '').toUpperCase()}|${(t.code || '').toUpperCase()}` === key);
+      if (!tour) {
+        const launchByYear = {};
+        launchByYear[DEFAULT_LAUNCH_YEAR] = defaultLaunch();
+        tour = {
+          id: uid(), bor: spec.bor, code: spec.code || '', name: spec.name, daysNum: spec.daysNum || '',
+          category: '歐洲', pricesByYear: {}, batches: [], launchByYear, activeMonths: new Array(12).fill(false), hotelDeadlines: [], noDepositPressure: false
+        };
+        parsed.tours.push(tour);
+      }
+      if (!tour.batches) tour.batches = [];
+      const existingDeparts = new Set(tour.batches.map(b => b.depart));
+      spec.batches.forEach(b => {
+        if (!existingDeparts.has(b.depart)) {
+          tour.batches.push({
+            id: uid(), depart: b.depart, return: b.ret, totalRooms: b.totalRooms,
+            sold: b.sold, isEnglish: !!b.isEnglish, isFirstRun: false, note: b.note || ''
+          });
+        }
+      });
+    });
+    parsed.extraProductsV1 = true;
+  }
+
+  if (!parsed.codeCorrectionV1) {
+    const CODE_FIXES = [
+      { bor: 'PSP', oldCode: '',   newCode: 'G3' },
+      { bor: 'ISL', oldCode: 'A2', newCode: 'A2', newName: '冰島環島' },
+      { bor: 'HAC', oldCode: '',   newCode: 'H1' },
+      { bor: 'NLB', oldCode: 'L1', newCode: 'L2' },
+      { bor: 'CHE', oldCode: 'C1', newCode: 'E1' },
+      { bor: 'GRC', oldCode: 'L',  newCode: 'L1' },
+      { bor: 'GRC', oldCode: 'E',  newCode: 'E1' },
+      { bor: 'GRC', oldCode: 'R',  newCode: 'R3R4' },
+      { bor: 'NOC', oldCode: 'A',  newCode: 'T1' },
+      { bor: 'NOC', oldCode: 'N',  newCode: 'N2' },
+      { bor: 'SPF', oldCode: '',   newCode: 'L3' },
+      { bor: 'DZT', oldCode: '',   newCode: 'A1', newName: '阿爾及利亞・突尼西亞' },
+      { bor: 'SZN', oldCode: '',   newCode: 'B1', newName: '非洲南部五國' }
+    ];
+    CODE_FIXES.forEach(fix => {
+      const t = (parsed.tours || []).find(t => (t.bor || '').toUpperCase() === fix.bor && (t.code || '').toUpperCase() === fix.oldCode.toUpperCase());
+      if (t) {
+        t.code = fix.newCode;
+        if (fix.newName) t.name = fix.newName;
+      }
+    });
+    parsed.codeCorrectionV1 = true;
+  }
+
+  if (!parsed.mdmProductV1) {
+    const key = 'MDM|T1';
+    let mdm = (parsed.tours || []).find(t => `${(t.bor || '').toUpperCase()}|${(t.code || '').toUpperCase()}` === key);
+    if (!mdm) {
+      const launchByYear = {};
+      launchByYear[DEFAULT_LAUNCH_YEAR] = defaultLaunch();
+      mdm = {
+        id: uid(), bor: 'MDM', code: 'T1', name: '馬達加斯加、模里西斯', daysNum: 16,
+        category: '非洲', pricesByYear: { '2027': 19900 }, batches: [], launchByYear, activeMonths: new Array(12).fill(false), hotelDeadlines: [], noDepositPressure: false
+      };
+      parsed.tours.push(mdm);
+    }
+    if (!mdm.batches) mdm.batches = [];
+    const existingDeparts = new Set(mdm.batches.map(b => b.depart));
+    const MDM_BATCHES_2027 = [
+      { depart: '2027-06-19', ret: '2027-07-04', totalRooms: 9, sold: 3 },
+      { depart: '2027-08-14', ret: '2027-08-29', totalRooms: 9, sold: 8 }
+    ];
+    MDM_BATCHES_2027.forEach(b => {
+      if (!existingDeparts.has(b.depart)) {
+        mdm.batches.push({ id: uid(), depart: b.depart, return: b.ret, totalRooms: b.totalRooms, sold: b.sold, isEnglish: false, isFirstRun: false, note: '' });
+      }
+    });
+    parsed.mdmProductV1 = true;
+  }
+
+  if (!parsed.categoryUpdateV1) {
+    const AFRICA_BORS = ['AEE', 'SZN', 'KET', 'MDM', 'DZT', 'MAR'];
+    const AUS_NZ_BORS = ['NZA'];
+    (parsed.tours || []).forEach(t => {
+      const bor = (t.bor || '').toUpperCase();
+      if (AFRICA_BORS.includes(bor)) t.category = '非洲';
+      else if (AUS_NZ_BORS.includes(bor)) t.category = '紐澳';
+    });
+    parsed.categoryUpdateV1 = true;
+  }
+
+  if (!parsed.seed2026GroupControlV1) {
+    const SEED_2026_BATCHES = [
+      { bor: 'PSP', code: 'G3', batches: [
+        { depart: '2026-09-10', ret: '2026-09-23', totalRooms: 11, sold: 11, isEnglish: false },
+        { depart: '2026-10-01', ret: '2026-10-14', totalRooms: 10, sold: 10, isEnglish: true }
+      ]},
+      { bor: 'ISL', code: 'A2', batches: [
+        { depart: '2026-07-27', ret: '2026-08-06', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-08-03', ret: '2026-08-13', totalRooms: 10, sold: 10, isEnglish: true }
+      ]},
+      { bor: 'HAC', code: 'H1', batches: [
+        { depart: '2026-09-14', ret: '2026-09-27', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-09-21', ret: '2026-10-04', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-10-05', ret: '2026-10-18', totalRooms: 12, sold: 12, isEnglish: false }
+      ]},
+      { bor: 'CHE', code: 'E1', batches: [
+        { depart: '2026-09-02', ret: '2026-09-13', totalRooms: 12, sold: 11, isEnglish: false },
+        { depart: '2026-09-09', ret: '2026-09-20', totalRooms: 12, sold: 12, isEnglish: false }
+      ]},
+      { bor: 'GRC', code: 'L1', batches: [
+        { depart: '2026-09-16', ret: '2026-09-27', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-09-30', ret: '2026-10-11', totalRooms: 13, sold: 13, isEnglish: false }
+      ]},
+      { bor: 'HRS', code: 'W1', batches: [
+        { depart: '2026-09-21', ret: '2026-10-01', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-09-28', ret: '2026-10-08', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-10-05', ret: '2026-10-15', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-10-12', ret: '2026-10-22', totalRooms: 12, sold: 11, isEnglish: false }
+      ]},
+      { bor: 'NOC', code: 'N2', batches: [
+        { depart: '2026-07-27', ret: '2026-08-08', totalRooms: 13, sold: 10, isEnglish: false },
+        { depart: '2026-08-13', ret: '2026-08-25', totalRooms: 12, sold: 12, isEnglish: false }
+      ]},
+      { bor: 'SPF', code: 'L3', batches: [
+        { depart: '2026-10-05', ret: '2026-10-17', totalRooms: 11, sold: 11, isEnglish: false }
+      ]},
+      { bor: 'NZA', code: 'N2', batches: [
+        { depart: '2026-09-10', ret: '2026-09-18', totalRooms: 10, sold: 9, isEnglish: false },
+        { depart: '2026-10-07', ret: '2026-10-15', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-10-15', ret: '2026-10-23', totalRooms: 12, sold: 0, isEnglish: false, note: '狀態:Pending' },
+        { depart: '2026-11-12', ret: '2026-11-20', totalRooms: 8, sold: 8, isEnglish: false }
+      ]},
+      { bor: 'NZA', code: 'U1', batches: [
+        { depart: '2026-09-19', ret: '2026-09-29', totalRooms: 7, sold: 7, isEnglish: false },
+        { depart: '2026-09-26', ret: '2026-10-06', totalRooms: 7, sold: 7, isEnglish: false }
+      ]},
+      { bor: 'TUR', code: 'T2', batches: [
+        { depart: '2026-09-13', ret: '2026-09-25', totalRooms: 12, sold: 8, isEnglish: true },
+        { depart: '2026-09-20', ret: '2026-10-02', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-09-27', ret: '2026-10-09', totalRooms: 13, sold: 12, isEnglish: false },
+        { depart: '2026-10-04', ret: '2026-10-16', totalRooms: 12, sold: 0, isEnglish: false, note: '狀態:Open(尚未售出)' },
+        { depart: '2026-10-11', ret: '2026-10-23', totalRooms: 12, sold: 12, isEnglish: false }
+      ]},
+      { bor: 'MDM', code: 'T1', batches: [
+        { depart: '2026-08-28', ret: '2026-09-12', totalRooms: 9, sold: 9, isEnglish: false }
+      ]},
+      { bor: 'AEE', code: 'D3', batches: [
+        { depart: '2026-10-29', ret: '2026-11-10', totalRooms: 12, sold: 12, isEnglish: false },
+        { depart: '2026-12-03', ret: '2026-12-15', totalRooms: 12, sold: 8, isEnglish: false }
+      ]}
+    ];
+    SEED_2026_BATCHES.forEach(spec => {
+      const tour = (parsed.tours || []).find(t => (t.bor || '').toUpperCase() === spec.bor && (t.code || '').toUpperCase() === spec.code.toUpperCase());
+      if (!tour) return;
+      if (!tour.batches) tour.batches = [];
+      const existingDeparts = new Set(tour.batches.map(b => b.depart));
+      spec.batches.forEach(b => {
+        if (!existingDeparts.has(b.depart)) {
+          tour.batches.push({ id: uid(), depart: b.depart, return: b.ret, totalRooms: b.totalRooms, sold: b.sold, isEnglish: !!b.isEnglish, isFirstRun: false, note: b.note || '' });
+        }
+      });
+    });
+    const ket = (parsed.tours || []).find(t => (t.bor || '').toUpperCase() === 'KET' && (t.code || '').toUpperCase() === 'K2');
+    if (ket) {
+      if (!ket.batches) ket.batches = [];
+      const existingKeys = new Set(ket.batches.map(b => `${b.depart}|${!!b.isEnglish}`));
+      const SEED_2026_KET = [
+        { depart: '2026-07-04', ret: '2026-07-16', totalRooms: 8, sold: 8, isEnglish: false },
+        { depart: '2026-07-18', ret: '2026-07-30', totalRooms: 9, sold: 9, isEnglish: false },
+        { depart: '2026-08-01', ret: '2026-08-13', totalRooms: 10, sold: 10, isEnglish: false },
+        { depart: '2026-08-15', ret: '2026-08-27', totalRooms: 10, sold: 10, isEnglish: false },
+        { depart: '2026-08-29', ret: '2026-09-10', totalRooms: 4, sold: 4, isEnglish: false },
+        { depart: '2026-08-29', ret: '2026-09-10', totalRooms: 3, sold: 3, isEnglish: true },
+        { depart: '2026-09-02', ret: '2026-09-14', totalRooms: 0, sold: 0, isEnglish: false, note: '狀態:Pending' }
+      ];
+      SEED_2026_KET.forEach(b => {
+        const key = `${b.depart}|${!!b.isEnglish}`;
+        if (!existingKeys.has(key)) {
+          ket.batches.push({ id: uid(), depart: b.depart, return: b.ret, totalRooms: b.totalRooms, sold: b.sold, isEnglish: !!b.isEnglish, isFirstRun: false, note: b.note || '' });
+        }
+      });
+    }
+    parsed.seed2026GroupControlV1 = true;
+  }
+
+  if (!Array.isArray(parsed.changeLog)) parsed.changeLog = [];
+  if (!parsed.changeLogNotes || typeof parsed.changeLogNotes !== 'object') parsed.changeLogNotes = {};
+  parsed.changeLog.forEach(e => { if (!e.source) e.source = 'manual'; });
+
+  return parsed;
+}
+
+function loadLocalData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.tours)) return migrateOld(parsed);
+    }
+    const oldRaw = localStorage.getItem('travel_tour_sales_tracker_v4')
+      || localStorage.getItem('travel_tour_sales_tracker_v3')
+      || localStorage.getItem('travel_tour_sales_tracker_v2')
+      || localStorage.getItem('travel_tour_sales_tracker_v1');
+    if (oldRaw) {
+      const parsedOld = JSON.parse(oldRaw);
+      if (parsedOld && Array.isArray(parsedOld.tours)) return migrateOld(parsedOld);
+    }
+  } catch (e) {}
+  return migrateOld(defaultData());
+}
+
+let state = loadLocalData();
+let activeTab = 'changelog';
+let editingTourId = null;
+let editDraft = {};
+let dashSort = null;
+let lampSort = null;
+let promoSort = null;
+let collapsedTourIds = new Set();
+let collapsedChangeLogWeeks = new Set(); // 訂單異動日誌週彙整表：每一週(用 weekMap 的 key)可各自折疊，收合起來只顯示週間/已售異動/房數調整摘要
+let manageYearFilter = 'all';
+let manageRegionFilter = 'all';
+let changeLogRegionFilter = 'all'; // 訂單異動日誌 頁面的部門篩選，選項同上
+let changeLogFieldFilter = 'all'; // 訂單異動日誌 頁面的異動類型篩選：'all'/'sold'(已售異動)/'totalRooms'(房數調整)
+let yearRegionFilter = 'all';
+let launchHeatmapRegionFilter = 'all';
+let draggedBatch = null;
+let priceChartInstance = null;
+let monthChartInstance = null;
+let syncMode = 'local';
+let sb = null;
+let syncSourceMode = 'manual';
+
+function persistLocal() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+persistLocal();
+
+function renderSyncBanner() {
+  const el = document.getElementById('syncBanner');
+  if (!el) return;
+  if (syncMode === 'remote') {
+    el.innerHTML = '';
+  } else if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+    el.innerHTML = `<div class="banner-msg">⚠️ 目前無法連上共用資料庫，暫時使用本機資料（不會跟同事同步）。網路恢復後重新整理頁面即可。</div>`;
+  } else {
+    el.innerHTML = `<div class="banner-msg">ℹ️ 目前尚未設定共用資料庫，資料只存在這台電腦。要跟同事共用，請在程式碼最上面填入 SUPABASE_URL / SUPABASE_ANON_KEY（設定說明見附件文件）。</div>`;
+  }
+}
+
+function renderSyncModeControl() {
+  const el = document.getElementById('syncModeControl');
+  if (!el) return;
+  const isAuto = syncSourceMode === 'auto';
+  el.innerHTML = `<button id="syncModeBtn" onclick="toggleSyncSourceMode()">${isAuto ? '🤖 目前：自動同步模式（點此切換回手動登打）' : '🖐 目前：手動登打模式（點此切換為自動同步）'}</button>`;
+}
+function toggleSyncSourceMode() {
+  syncSourceMode = syncSourceMode === 'auto' ? 'manual' : 'auto';
+  renderSyncModeControl();
+}
+
+async function initSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) { renderSyncBanner(); return; }
+  try {
+    if (!window.supabase) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data, error } = await sb.from('app_state').select('data').eq('id', 1).maybeSingle();
+    if (error) throw error;
+    if (data && data.data && Array.isArray(data.data.tours)) {
+      state = migrateOld(data.data);
+    } else {
+      await sb.from('app_state').upsert({ id: 1, data: state });
+    }
+    syncMode = 'remote';
+    renderAll();
+    sb.channel('app_state_changes')
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'app_state', filter: 'id=eq.1' }, payload => {
+        if (payload.new && payload.new.data && Array.isArray(payload.new.data.tours)) {
+          state = migrateOld(payload.new.data);
+          persistLocal();
+          renderAll();
+        }
+      })
+      .subscribe();
+  } catch (e) {
+    syncMode = 'local';
+    renderSyncBanner();
+  }
+}
+
+function persist() {
+  persistLocal();
+  if (syncMode === 'remote' && sb) {
+    sb.from('app_state').upsert({ id: 1, data: state }).then(({ error }) => {
+      if (error) { syncMode = 'local'; renderSyncBanner(); }
+    });
+  }
+}
+
+function todayMidnight() {
+  const d = new Date();
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+}
+function parseDateUTC(str) {
+  if (!str) return null;
+  const [y, m, d] = str.split('-').map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(Date.UTC(y, m - 1, d));
+}
+function daysBetween(a, b) {
+  return Math.round((a - b) / 86400000);
+}
+function mmdd(str) {
+  if (!str) return '—';
+  const parts = str.split('-');
+  return parts.length === 3 ? `${parts[1]}/${parts[2]}` : str;
+}
+
+function weekKeyOf(dateObj) {
+  const d = new Date(Date.UTC(dateObj.getUTCFullYear(), dateObj.getUTCMonth(), dateObj.getUTCDate()));
+  const day = d.getUTCDay();
+  const diffToMonday = (day === 0 ? -6 : 1 - day);
+  const monday = new Date(d);
+  monday.setUTCDate(d.getUTCDate() + diffToMonday);
+  const sunday = new Date(monday);
+  sunday.setUTCDate(monday.getUTCDate() + 6);
+  const key = monday.toISOString().slice(0, 10);
+  const label = `${monday.getUTCMonth() + 1}/${monday.getUTCDate()}-${sunday.getUTCMonth() + 1}/${sunday.getUTCDate()}`;
+  return { key, label, monday };
+}
+
+function changeLogWeekOf(dateObj) {
+  const d = new Date(Date.UTC(dateObj.getUTCFullYear(), dateObj.getUTCMonth(), dateObj.getUTCDate()));
+  if (d.getUTCDay() === 1) {
+    d.setUTCDate(d.getUTCDate() - 1);
+  }
+  return weekKeyOf(d);
+}
+
+function tourBatchCode(tour, dateStr) {
+  const bor = ((tour && tour.bor) || '').toUpperCase();
+  const codeChar = (tour && tour.code) ? tour.code.charAt(0).toUpperCase() : '';
+  const d = parseDateUTC(dateStr);
+  if (!d) return `${bor}${codeChar}`;
+  const yy = String(d.getUTCFullYear()).slice(-2);
+  const m = d.getUTCMonth() + 1;
+  const mm = m <= 9 ? String(m) : (m === 10 ? 'A' : m === 11 ? 'B' : 'C');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  return `${bor}${yy}${mm}${dd}${codeChar}`;
+}
+
+function monthsSpanned(departStr, returnStr) {
+  const d1 = parseDateUTC(departStr);
+  if (!d1) return [];
+  const d2 = parseDateUTC(returnStr) || d1;
+  const months = [];
+  let cur = new Date(Date.UTC(d1.getUTCFullYear(), d1.getUTCMonth(), 1));
+  const end = new Date(Date.UTC(d2.getUTCFullYear(), d2.getUTCMonth(), 1));
+  let guard = 0;
+  while (cur <= end && guard < 120) {
+    months.push({ year: cur.getUTCFullYear(), month: cur.getUTCMonth() + 1 });
+    cur.setUTCMonth(cur.getUTCMonth() + 1);
+    guard++;
+  }
+  return months;
+}
+
+function pctColorClass(pct) {
+  if (pct >= 100) return 'hm-pct-full';
+  if (pct >= 80) return 'hm-pct-high';
+  if (pct >= 50) return 'hm-pct-mid';
+  return 'hm-pct-low';
+}
+
+function buildYearHeatmap(year) {
+  const monthLabels = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const activeTours = state.tours.filter(t => (t.batches || []).length > 0 && regionFilterMatches(t, yearRegionFilter));
+  if (activeTours.length === 0) {
+    return `<div class="empty-hint">目前沒有任何團號有出發日期，先到「團期資料管理」新增幾筆看看。</div>`;
+  }
+  const monthTotals = new Array(12).fill(0);
+  const monthRoomSum = new Array(12).fill(0);
+  const monthSoldSum = new Array(12).fill(0);
+  const rowsHtml = activeTours.map(tour => {
+    const counts = new Array(12).fill(0);
+    (tour.batches || []).forEach(batch => {
+      const d = parseDateUTC(batch.depart);
+      if (d && d.getUTCFullYear() === year) {
+        const m = d.getUTCMonth();
+        counts[m]++;
+        const total = (batch.totalRooms === '' || batch.totalRooms === null || batch.totalRooms === undefined) ? 0 : Number(batch.totalRooms);
+        const sold = (batch.sold === '' || batch.sold === null || batch.sold === undefined) ? 0 : Number(batch.sold);
+        monthRoomSum[m] += total;
+        monthSoldSum[m] += sold;
+      }
+    });
+    let anyThisYear = false;
+    const cells = counts.map((c, i) => {
+      if (c > 0) { anyThisYear = true; monthTotals[i] += c; }
+      const cls = c === 0 ? 'hm-cell-0' : c === 1 ? 'hm-cell-1' : c === 2 ? 'hm-cell-2' : 'hm-cell-3';
+      return `<td class="${cls}">${c > 0 ? c : ''}</td>`;
+    }).join('');
+    if (!anyThisYear) return '';
+    const rc = regionColor(tour.category);
+    return `<tr><td class="hm-name" style="background:${rc.light};border-left:4px solid ${rc.bg};">${codeTags(tour)}${tour.name}</td>${cells}</tr>`;
+  }).join('');
+  const totalCells = monthTotals.map(c => `<td>${c > 0 ? c : ''}</td>`).join('');
+  const soldCells = monthRoomSum.map((total, i) => `<td>${total > 0 ? `${monthSoldSum[i]}/${total}` : '—'}</td>`).join('');
+  const pctCells = monthRoomSum.map((total, i) => {
+    if (total <= 0) return `<td>—</td>`;
+    const pct = Math.round(monthSoldSum[i] / total * 100);
+    return `<td class="${pctColorClass(pct)}">${pct}%</td>`;
+  }).join('');
+  return `
+    <div class="heatmap-wrap">
+      <table class="heatmap-table">
+        <thead><tr><th>產品</th>${monthLabels.map(m => `<th>${m}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${rowsHtml || `<tr><td colspan="13" style="text-align:center;color:var(--muted);">${year} 年沒有任何出發日期</td></tr>`}
+          <tr class="hm-total"><td>當月團數合計</td>${totalCells}</tr>
+          <tr class="hm-total"><td>當月已售/房數</td>${soldCells}</tr>
+          <tr class="hm-total"><td>當月已售率</td>${pctCells}</tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function parseDaysNum(tour) {
+  if (tour.daysNum !== undefined && tour.daysNum !== null && tour.daysNum !== '') return Number(tour.daysNum);
+  const m = (tour.days || '').match(/(\d+)\s*天/);
+  return m ? parseInt(m[1], 10) : null;
+}
+function daysText(tour) {
+  const n = parseDaysNum(tour);
+  return n ? `${n}天${n - 1}夜` : (tour.days || '（未設定天數）');
+}
+
+function guessReturnDate(departStr, tour) {
+  if (!departStr) return '';
+  const totalDays = parseDaysNum(tour);
+  const depart = parseDateUTC(departStr);
+  if (!depart || !totalDays) return '';
+  const ret = new Date(depart);
+  ret.setUTCDate(ret.getUTCDate() + (totalDays - 1));
+  return ret.toISOString().slice(0, 10);
+}
+
+function computeRemaining(batch) {
+  if (batch.totalRooms === '' || batch.totalRooms === null || batch.totalRooms === undefined) return null;
+  const total = Number(batch.totalRooms);
+  const sold = Number(batch.sold || 0);
+  if (!isFinite(total)) return null;
+  return Math.max(0, total - sold);
+}
+
+function computeHotelDeadlineInfo(tour, batch) {
+  const hd = (tour.hotelDeadlines || []).filter(h => h.hotelName && String(h.hotelName).trim());
+  if (hd.length === 0) return null;
+  const depart = parseDateUTC(batch.depart);
+  if (!depart) return null;
+  const today = todayMidnight();
+  let soonest = null;
+  hd.forEach(h => {
+    const days = Number(h.thresholdDays);
+    if (!isFinite(days)) return;
+    const deadline = new Date(depart);
+    deadline.setUTCDate(deadline.getUTCDate() - days);
+    const daysToDeadline = daysBetween(deadline, today);
+    if (soonest === null || daysToDeadline < soonest.daysToDeadline) {
+      soonest = { hotelName: h.hotelName, deadline: deadline.toISOString().slice(0, 10), daysToDeadline, depositAmount: h.depositAmount };
+    }
+  });
+  return soonest;
+}
+
+function getPrice(tour, year) {
+  if (!tour || !tour.pricesByYear || year === null || year === undefined) return '';
+  const v = tour.pricesByYear[String(year)];
+  return (v === undefined || v === null) ? '' : v;
+}
+function pricesSummary(tour) {
+  const entries = Object.entries(tour.pricesByYear || {})
+    .filter(([, p]) => p !== '' && p !== null && p !== undefined)
+    .sort((a, b) => Number(a[0]) - Number(b[0]));
+  if (entries.length === 0) return '尚未設定價格';
+  return entries.map(([y, p]) => `${y}年 US$${Number(p).toLocaleString()}`).join('、');
+}
+
+function computeBatchInfo(batch) {
+  const today = todayMidnight();
+  const depart = parseDateUTC(batch.depart);
+  let daysLeft = null, tier = null, status = 'noDate', urgencyIndex = null;
+  const remaining = computeRemaining(batch);
+  if (depart) {
+    daysLeft = daysBetween(depart, today);
+    if (daysLeft < 0) {
+      status = 'past';
+    } else if (remaining === null) {
+      status = 'noRoomData';
+    } else if (remaining <= 0) {
+      status = 'full';
+    } else {
+      status = 'active';
+      if (daysLeft <= 30) tier = 'giveup';
+      else if (daysLeft <= 180) tier = 'push';
+      else tier = 'ok';
+      urgencyIndex = remaining / Math.max(daysLeft, 1);
+    }
+  }
+  return { daysLeft, tier, status, remaining, urgencyIndex };
+}
+
+function tierLabel(tier) {
+  return { giveup: '⚫ 放棄宣傳／妥協退訂', push: '🟠 加強宣傳', ok: '🟢 時間充足' }[tier] || '—';
+}
+const TIER_WEIGHT = { giveup: 0, push: 1, ok: 2 };
+
+function allBatchesFlat() {
+  const rows = [];
+  state.tours.forEach(tour => {
+    (tour.batches || []).forEach(batch => {
+      const info = computeBatchInfo(batch);
+      rows.push({ tour, batch, info });
+    });
+  });
+  return rows;
+}
+
+function collectYears() {
+  const years = new Set();
+  allBatchesFlat().forEach(({ batch }) => {
+    const y = yearOf(batch.depart);
+    if (y) years.add(y);
+  });
+  years.add(new Date().getFullYear());
+  return Array.from(years).sort((a, b) => a - b);
+}
+
+function codeTags(tour) {
+  return `<span class="code-tag">${tour.bor || ''}</span><span class="code-tag">${tour.code || ''}</span>`;
+}
+
+function sortKeyValue(row, key) {
+  switch (key) {
+    case 'depart': return row.batch.depart || '';
+    case 'return': return row.batch.return || '';
+    case 'daysLeft': return row.info.daysLeft ?? -Infinity;
+    case 'totalRooms': return (row.batch.totalRooms === '' || row.batch.totalRooms == null) ? -Infinity : Number(row.batch.totalRooms);
+    case 'sold': return (row.batch.sold === '' || row.batch.sold == null) ? -Infinity : Number(row.batch.sold);
+    case 'remaining': return row.info.remaining ?? -Infinity;
+    case 'urgencyIndex': return row.info.urgencyIndex ?? -Infinity;
+    case 'price': {
+      const p = getPrice(row.tour, yearOf(row.batch.depart));
+      return (p === '' || p == null) ? -Infinity : Number(p);
+    }
+    default: return 0;
+  }
+}
+
+function sortActive(rows) {
+  if (dashSort) {
+    const { key, dir } = dashSort;
+    return rows.sort((a, b) => {
+      const va = sortKeyValue(a, key), vb = sortKeyValue(b, key);
+      if (va < vb) return dir === 'asc' ? -1 : 1;
+      if (va > vb) return dir === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }
+  return rows.sort((a, b) => {
+    const wa = TIER_WEIGHT[a.info.tier], wb = TIER_WEIGHT[b.info.tier];
+    if (wa !== wb) return wa - wb;
+    return (b.info.remaining ?? 0) - (a.info.remaining ?? 0);
+  });
+}
+function toggleSort(key) {
+  if (dashSort && dashSort.key === key) {
+    dashSort = { key, dir: dashSort.dir === 'asc' ? 'desc' : 'asc' };
+  } else {
+    dashSort = { key, dir: 'desc' };
+  }
+  renderAll();
+}
+function resetSort() {
+  dashSort = null;
+  renderAll();
+}
+function setLampSort(key) {
+  lampSort = key;
+  renderAll();
+}
+function togglePromoSort(key) {
+  if (promoSort && promoSort.key === key) {
+    promoSort = { key, dir: promoSort.dir === 'asc' ? 'desc' : 'asc' };
+  } else {
+    promoSort = { key, dir: key === 'minDaysLeft' ? 'asc' : 'desc' };
+  }
+  renderAll();
+}
+function resetPromoSort() {
+  promoSort = null;
+  renderAll();
+}
+function setManageYearFilter(y) {
+  manageYearFilter = y;
+  renderManageTab();
+}
+function setManageRegionFilter(r) {
+  manageRegionFilter = r;
+  renderManageTab();
+}
+function setChangeLogRegionFilter(r) {
+  changeLogRegionFilter = r;
+  renderChangeLogTab();
+}
+function setChangeLogFieldFilter(f) {
+  changeLogFieldFilter = f;
+  renderChangeLogTab();
+}
+function setYearRegionFilter(r) {
+  yearRegionFilter = r;
+  renderAll();
+}
+function setLaunchHeatmapRegionFilter(r) {
+  launchHeatmapRegionFilter = r;
+  renderLaunchTab();
+}
+
+function renderTabBar() {
+  const years = collectYears();
+  const tabBar = document.getElementById('tabBar');
+  let html = `<button class="tab-btn ${activeTab === 'manage' ? 'active' : ''}" data-tab="manage">📋 團期資料管理</button>`;
+  html += `<button class="tab-btn ${activeTab === 'analysis' ? 'active' : ''}" data-tab="analysis">📊 資料分析</button>`;
+  html += `<button class="tab-btn ${activeTab === 'launch' ? 'active' : ''}" data-tab="launch">🚀 上線進度</button>`;
+  html += `<button class="tab-btn ${activeTab === 'changelog' ? 'active' : ''}" data-tab="changelog">📜 訂單異動日誌</button>`;
+  years.forEach(y => {
+    html += `<button class="tab-btn ${activeTab === String(y) ? 'active' : ''}" data-tab="${y}">${y}</button>`;
+  });
+  tabBar.innerHTML = html;
+  tabBar.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      renderAll();
+    });
+  });
+}
+
+function sortTh(label, key) {
+  const arrow = dashSort && dashSort.key === key ? (dashSort.dir === 'asc' ? ' ▲' : ' ▼') : '';
+  return `<th class="sortable" onclick="toggleSort('${key}')">${label}${arrow}</th>`;
+}
+function promoSortTh(label, key) {
+  const arrow = promoSort && promoSort.key === key ? (promoSort.dir === 'asc' ? ' ▲' : ' ▼') : '';
+  return `<th class="sortable" onclick="togglePromoSort('${key}')">${label}${arrow}</th>`;
+}
+
+function depositBadge(tour, batch) {
+  if (tour.noDepositPressure) return `<span class="badge deposit-ok">無訂金壓力</span>`;
+  const info = computeHotelDeadlineInfo(tour, batch);
+  if (!info) return `<span class="badge deposit-warn">有訂金壓力（尚未輸入酒店條件）</span>`;
+  const amt = (info.depositAmount === '' || info.depositAmount === null || info.depositAmount === undefined) ? '' : ` · US$${Number(info.depositAmount).toLocaleString()}`;
+  if (info.daysToDeadline < 0) {
+    return `<span class="badge deposit-over" title="${info.hotelName}">${info.hotelName} 已逾期${-info.daysToDeadline}天${amt}</span>`;
+  } else if (info.daysToDeadline <= 14) {
+    return `<span class="badge deposit-warn" title="${info.hotelName}">${info.hotelName} 剩${info.daysToDeadline}天${amt}</span>`;
+  }
+  return `<span class="badge deposit-ok" title="${info.hotelName}">${info.hotelName} 剩${info.daysToDeadline}天${amt}</span>`;
+}
+
+function dashboardTableHtml(rows, showAll, hideYear) {
+  const active = sortActive(rows.filter(r => r.info.status === 'active'));
+  const others = rows.filter(r => r.info.status !== 'active')
+    .sort((a, b) => (a.info.daysLeft ?? 9999) - (b.info.daysLeft ?? 9999));
+  const list = showAll ? active.concat(others) : active;
+
+  const bodyRows = list.length === 0
+    ? `<tr><td colspan="12"><div class="empty-hint">目前沒有可顯示的團號，請到「團期資料管理」新增出發日期與房數。</div></td></tr>`
+    : list.map(({ tour, batch, info }) => {
+        const isMuted = info.status !== 'active';
+        let badge;
+        if (info.status === 'active') badge = `<span class="badge ${info.tier}">${tierLabel(info.tier)}</span>`;
+        else if (info.status === 'full') badge = `<span class="badge full">⚪ 已額滿</span>`;
+        else if (info.status === 'past') badge = `<span class="badge past">已出發</span>`;
+        else if (info.status === 'noRoomData') badge = `<span class="badge nodata">尚未輸入房數</span>`;
+        else badge = `<span class="badge past">尚未設定日期</span>`;
+
+        const remClass = 'remaining' + ((info.remaining ?? 1) <= 0 ? ' zero' : '');
+        const remVal = info.remaining === null ? '—' : info.remaining;
+        const langBadge = (batch.isEnglish ? '<span class="badge eng">英文團</span>' : '<span class="badge zh">中文團</span>')
+          + (batch.isFirstRun ? ' <span class="badge nodata">🆕 首發</span>' : '');
+        const priceRaw = getPrice(tour, yearOf(batch.depart));
+        const priceVal = (priceRaw === '' || priceRaw === null || priceRaw === undefined) ? '—' : 'US$' + Number(priceRaw).toLocaleString();
+        const urgencyVal = info.urgencyIndex === null || info.urgencyIndex === undefined ? '—' : info.urgencyIndex.toFixed(1);
+
+        return `<tr class="${isMuted ? 'muted-row' : ''}">
+          <td>${codeTags(tour)}${tour.name}</td>
+          <td>${tourBatchCode(tour, batch.depart)}</td>
+          <td>${info.daysLeft === null ? '—' : (info.daysLeft + ' 天')}</td>
+          <td>${batch.totalRooms === '' || batch.totalRooms === null || batch.totalRooms === undefined ? '—' : batch.totalRooms}</td>
+          <td>${batch.sold === '' || batch.sold === null || batch.sold === undefined ? '—' : batch.sold}</td>
+          <td class="${remClass}">${remVal}</td>
+          <td>${priceVal}</td>
+          <td>${urgencyVal}</td>
+          <td>${depositBadge(tour, batch)}</td>
+          <td>${langBadge}</td>
+          <td>${badge}</td>
+          <td>${batch.note ? batch.note : ''}</td>
+        </tr>`;
+      }).join('');
+
+  return `
+    <table>
+      <thead>
+        <tr>
+          <th>團名</th>${sortTh('團號', 'depart')}${sortTh('剩餘天數', 'daysLeft')}
+          ${sortTh('房數', 'totalRooms')}${sortTh('已販售', 'sold')}${sortTh('剩餘房數', 'remaining')}${sortTh('價格(美金)', 'price')}${sortTh('促銷急迫指數', 'urgencyIndex')}<th>酒店訂金期限</th><th>類型</th><th>宣傳建議</th><th>備註</th>
+        </tr>
+      </thead>
+      <tbody>${bodyRows}</tbody>
+    </table>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--dark)"></span>⚫ 放棄宣傳／妥協退訂（剩餘 ≤30 天）</span>
+      <span><span class="dot" style="background:var(--orange)"></span>🟠 加強宣傳（31–180 天，黃金操作期）</span>
+      <span><span class="dot" style="background:var(--green)"></span>🟢 時間充足（180 天以上）</span>
+      <span>促銷急迫指數 = 剩餘房數 ÷ 剩餘天數（不含成本／取消賠款，僅供第二參考）</span>
+      <span>酒店訂金期限：預設每個產品都視為「有訂金壓力」，橘字＝尚未輸入詳細酒店條件、紅底＝已逾期繳款期限、橘字剩N天＝14天內到期；只有勾選「無訂金壓力」才會顯示灰底</span>
+      <span>團號格式＝地區代碼＋出發年(2碼)＋月(1-9直接用1個數字、10/11/12用A/B/C)＋日(2碼)＋代號首碼，例如 PSP27415G（跟訂單異動日誌用同一套規則）</span>
+      <span>點欄位標題可依該欄排序（再點一次切換升冪／降冪）</span>
+    </div>`;
+}
+
+function renderManageTab() {
+  const container = document.getElementById('tabContent');
+  const allExpanded = collapsedTourIds.size === 0 && state.tours.length > 0;
+  const years = collectYears();
+  const yearFilterBtns = [`<button class="small ${manageYearFilter === 'all' ? 'primary' : ''}" onclick="setManageYearFilter('all')">全部年度</button>`]
+    .concat(years.map(y => `<button class="small ${manageYearFilter === String(y) ? 'primary' : ''}" onclick="setManageYearFilter('${y}')">${y}</button>`))
+    .join('');
+  container.innerHTML = `
+    <div class="section-head">
+      <h2>📋 團期資料管理</h2>
+      <div class="toolbar">
+        <button id="toggleAddTourBtn">+ 新增團</button>
+        <button class="small" id="expandAllBtn">${allExpanded ? '全部摺疊' : '全部展開'}</button>
+        <button class="small" id="exportJsonBtn">備份 (下載JSON)</button>
+        <button class="small" id="importJsonBtn">還原備份</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;">
+        <button class="small danger" id="resetBtn">清空全部資料</button>
+      </div>
+    </div>
+    <div class="section-head" style="margin-top:-8px;">
+      <div class="toolbar"><span class="sub" style="margin:0;">顯示年度：</span>${yearFilterBtns}</div>
+    </div>
+    <div class="section-head" style="margin-top:-8px;">
+      <div class="toolbar"><span class="sub" style="margin:0;">顯示部門：</span>${renderRegionFilterButtons(manageRegionFilter, 'setManageRegionFilter')}</div>
+    </div>
+    <div class="add-tour-form" id="addTourForm">
+      <div class="row">
+        <input class="field-w-bor" id="newBor" placeholder="地區代碼 (如 ITA)">
+        <input class="field-w-code" id="newCode" placeholder="團代號 (如 R1)">
+        <input class="field-w-name" id="newName" placeholder="團名">
+        <input class="field-w-days" id="newDays" type="number" min="1" placeholder="天數"><span>天</span>
+      </div>
+      <div class="row">
+        <button class="primary" id="saveTourBtn">新增這個團</button>
+        <button id="cancelTourBtn">取消</button>
+      </div>
+    </div>
+    <div id="tourList"></div>
+  `;
+  attachManageEvents();
+  renderTourList();
+}
+
+function attachManageEvents() {
+  document.getElementById('toggleAddTourBtn').addEventListener('click', () => {
+    document.getElementById('addTourForm').classList.toggle('open');
+  });
+  document.getElementById('expandAllBtn').addEventListener('click', expandAllTours);
+  document.getElementById('cancelTourBtn').addEventListener('click', () => {
+    document.getElementById('addTourForm').classList.remove('open');
+    ['newBor','newCode','newName','newDays'].forEach(id => document.getElementById(id).value = '');
+  });
+  document.getElementById('saveTourBtn').addEventListener('click', () => {
+    const bor = document.getElementById('newBor').value.trim();
+    const code = document.getElementById('newCode').value.trim();
+    const name = document.getElementById('newName').value.trim();
+    const daysNum = document.getElementById('newDays').value ? Number(document.getElementById('newDays').value) : '';
+    if (!name) { alert('請至少輸入團名'); return; }
+    const launchByYear = {};
+    launchByYear[DEFAULT_LAUNCH_YEAR] = defaultLaunch();
+    state.tours.push({ id: uid(), bor, code, name, daysNum, category: '歐洲', pricesByYear: {}, batches: [], launchByYear, activeMonths: new Array(12).fill(false), hotelDeadlines: [], noDepositPressure: false });
+    persist();
+    ['newBor','newCode','newName','newDays'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('addTourForm').classList.remove('open');
+    renderAll();
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('確定要清空所有團與梯次資料嗎？建議先備份。此動作無法復原。')) return;
+    state = { tours: [], catalogResetV1: true, changeLog: [], changeLogNotes: {} };
+    persist();
+    renderAll();
+  });
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tour_sales_backup_' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById('importJsonBtn').addEventListener('click', () => {
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed && Array.isArray(parsed.tours)) {
+          state = migrateOld(parsed);
+          persist();
+          renderAll();
+          alert('還原成功');
+        } else {
+          alert('檔案格式不正確');
+        }
+      } catch (err) {
+        alert('無法讀取檔案：' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+}
+
+function toggleTourCollapse(tourId) {
+  if (collapsedTourIds.has(tourId)) collapsedTourIds.delete(tourId);
+  else collapsedTourIds.add(tourId);
+  renderTourList();
+  updateExpandAllBtnLabel();
+}
+function expandAllTours() {
+  if (collapsedTourIds.size === 0 && state.tours.length > 0) {
+    state.tours.forEach(t => collapsedTourIds.add(t.id));
+  } else {
+    collapsedTourIds.clear();
+  }
+  renderTourList();
+  updateExpandAllBtnLabel();
+}
+function updateExpandAllBtnLabel() {
+  const btn = document.getElementById('expandAllBtn');
+  if (!btn) return;
+  const allExpanded = collapsedTourIds.size === 0 && state.tours.length > 0;
+  btn.textContent = allExpanded ? '全部摺疊' : '全部展開';
+}
+
+function onBatchDragStart(e, tourId, batchId) {
+  draggedBatch = { tourId, batchId };
+  e.dataTransfer.effectAllowed = 'move';
+  if (e.target && e.target.style) e.target.style.opacity = '0.4';
+}
+function onBatchDragOver(e, tourId) {
+  if (draggedBatch && draggedBatch.tourId === tourId) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  }
+}
+function onBatchDragEnd(e) {
+  if (e.target && e.target.style) e.target.style.opacity = '';
+  draggedBatch = null;
+}
+function onBatchDrop(e, tourId, targetBatchId) {
+  e.preventDefault();
+  if (!draggedBatch || draggedBatch.tourId !== tourId || draggedBatch.batchId === targetBatchId) { draggedBatch = null; return; }
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) { draggedBatch = null; return; }
+  const fromIdx = tour.batches.findIndex(b => b.id === draggedBatch.batchId);
+  const toIdx = tour.batches.findIndex(b => b.id === targetBatchId);
+  draggedBatch = null;
+  if (fromIdx === -1 || toIdx === -1) return;
+  const [moved] = tour.batches.splice(fromIdx, 1);
+  tour.batches.splice(toIdx, 0, moved);
+  persist();
+  renderTourList();
+}
+
+function renderTourList() {
+  const container = document.getElementById('tourList');
+  if (!container) return;
+  if (state.tours.length === 0) {
+    container.innerHTML = `<div class="empty-hint">尚未建立任何團，請點上方「+ 新增團」開始。</div>`;
+    return;
+  }
+  const visibleTours = state.tours.filter(t => regionFilterMatches(t, manageRegionFilter));
+  if (visibleTours.length === 0) {
+    container.innerHTML = `<div class="empty-hint">「${regionFilterLabel(manageRegionFilter)}」目前沒有團，請切換篩選或到上方新增。</div>`;
+    return;
+  }
+  container.innerHTML = visibleTours.map((tour, idx) => {
+    const isEditing = editingTourId === tour.id;
+    const isCollapsed = collapsedTourIds.has(tour.id) && !isEditing;
+    const rc = regionColor(tour.category || '');
+
+    const filteredBatches = manageYearFilter === 'all'
+      ? (tour.batches || [])
+      : (tour.batches || []).filter(b => yearOf(b.depart) === Number(manageYearFilter));
+
+    const batchRows = filteredBatches.map(batch => `
+      <tr draggable="true" ondragstart="onBatchDragStart(event,'${tour.id}','${batch.id}')" ondragover="onBatchDragOver(event,'${tour.id}')" ondrop="onBatchDrop(event,'${tour.id}','${batch.id}')" ondragend="onBatchDragEnd(event)">
+        <td class="drag-handle" title="拖曳排序">⠿</td>
+        <td>
+          <input type="date" value="${batch.depart || ''}" onchange="updateBatch('${tour.id}','${batch.id}','depart',this.value,this)">
+          <input type="text" class="quick-date" inputmode="numeric" maxlength="8" placeholder="或輸入8碼(20270606)" oninput="quickDateInput(this,'${tour.id}','${batch.id}','depart')">
+        </td>
+        <td>
+          <input type="date" value="${batch.return || ''}" onchange="updateBatch('${tour.id}','${batch.id}','return',this.value,this)">
+          <input type="text" class="quick-date" inputmode="numeric" maxlength="8" placeholder="或輸入8碼" oninput="quickDateInput(this,'${tour.id}','${batch.id}','return')">
+        </td>
+        <td><input type="number" class="room-input" min="0" value="${batch.totalRooms ?? ''}" placeholder="房數" onchange="updateBatch('${tour.id}','${batch.id}','totalRooms',this.value,this)"></td>
+        <td><input type="number" class="room-input" min="0" value="${batch.sold ?? ''}" placeholder="已售" onchange="updateBatch('${tour.id}','${batch.id}','sold',this.value,this)"></td>
+        <td>
+          <label class="chk"><input type="checkbox" ${!batch.isEnglish ? 'checked' : ''} onchange="setLanguage('${tour.id}','${batch.id}', this.checked ? 'zh' : 'en', this)"> 中文團</label>
+          <label class="chk"><input type="checkbox" ${batch.isEnglish ? 'checked' : ''} onchange="setLanguage('${tour.id}','${batch.id}', this.checked ? 'en' : 'zh', this)"> 英文團</label>
+        </td>
+        <td><label class="chk"><input type="checkbox" ${batch.isFirstRun ? 'checked' : ''} onchange="setFirstRun('${tour.id}','${batch.id}', this.checked)"> 首發團</label></td>
+        <td><input type="text" class="note-input" value="${batch.note ? batch.note.replace(/"/g,'&quot;') : ''}" placeholder="備註" onchange="updateBatch('${tour.id}','${batch.id}','note',this.value,this)"></td>
+        <td><button class="small danger" onclick="deleteBatch('${tour.id}','${batch.id}')">刪除</button></td>
+      </tr>
+    `).join('');
+
+    const headerHtml = isEditing ? `
+      <div class="inline-form" style="margin-bottom:8px;">
+        <input class="field-w-bor" value="${(editDraft.bor||'').replace(/"/g,'&quot;')}" oninput="editDraft.bor=this.value" placeholder="地區代碼">
+        <input class="field-w-code" value="${(editDraft.code||'').replace(/"/g,'&quot;')}" oninput="editDraft.code=this.value" placeholder="團代號">
+        <input class="field-w-name" value="${(editDraft.name||'').replace(/"/g,'&quot;')}" oninput="editDraft.name=this.value" placeholder="團名">
+        <input class="field-w-days" type="number" min="1" value="${editDraft.daysNum ?? ''}" oninput="editDraft.daysNum=this.value" placeholder="天數"><span>天</span>
+      </div>
+      <div style="margin-bottom:10px;">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">年度價格(美金)（每年度一個價格，套用到該年所有梯次）</div>
+        ${renderPriceRows()}
+        <button class="small" onclick="addPriceRow()">+ 新增年度價格</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">地區分類（決定「上線進度」頁面的分類分組，設定好之後不用再額外告知）</div>
+        <div class="toolbar">
+          ${REGION_OPTIONS.map(r => {
+            const c = regionColor(r);
+            const on = editDraft.category === r;
+            const style = on
+              ? `background:${c.bg};color:${c.text};border-color:${c.bg};font-weight:700;`
+              : `background:${c.light};color:${c.text};border-color:${c.light};`;
+            return `<button type="button" class="small" style="${style}" onclick="setEditDraftCategory('${r}')">${r}</button>`;
+          }).join('')}
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">酒店訂金／退訂期限（最嚴苛條件；期限＝出發前幾天需付訂金，用於判斷是否刪團或加強促銷）</div>
+        ${renderHotelDeadlineRows()}
+        <button class="small" onclick="addHotelDeadlineRow()">+ 新增酒店條件</button>
+        <div style="margin-top:8px;">
+          <label class="chk"><input type="checkbox" ${editDraft.noDepositPressure ? 'checked' : ''} onchange="editDraft.noDepositPressure=this.checked"> 無訂金壓力（此產品不受酒店訂金期限影響；預設所有產品都視為有訂金壓力，需手動勾選才會排除）</label>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-bottom:10px;">
+        <button class="small primary" onclick="saveTourEdit('${tour.id}')">儲存</button>
+        <button class="small" onclick="cancelTourEdit()">取消</button>
+      </div>
+    ` : `
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="tour-drag-handle" draggable="true" ondragstart="onTourDragStart(event,'${tour.id}')" ondragend="onTourDragEnd(event)" title="拖曳排序">⠿</span><button class="small" onclick="toggleTourCollapse('${tour.id}')" style="margin-right:6px;" title="展開/摺疊">${isCollapsed ? '▶' : '▼'}</button>${codeTags(tour)}<span class="region-chip" style="background:${rc.bg};color:${rc.text};">${tour.category || '未分類'}</span>${tour.name}</div>
+          <div class="card-meta">${daysText(tour)}　|　價格：${pricesSummary(tour)}</div>
+        </div>
+        <div class="toolbar">
+          <button class="small" onclick="addBatch('${tour.id}')">+ 新增團號</button>
+          <button class="small" onclick="startTourEdit('${tour.id}')">編輯</button>
+          <button class="small danger" onclick="deleteTour('${tour.id}')">刪除整團</button>
+        </div>
+      </div>
+    `;
+
+    const bodyHtml = isCollapsed ? '' : ( filteredBatches.length ? `
+      <table>
+        <thead><tr><th></th><th>出發日</th><th>回程日</th><th>房數</th><th>已販售</th><th>類型</th><th>首發團</th><th>備註</th><th></th></tr></thead>
+        <tbody>${batchRows}</tbody>
+      </table>
+      <div class="sub" style="margin-top:4px;margin-bottom:0;">拖曳每列最左邊的「⠿」可調整團號順序。</div>` : `<div class="empty-hint">${manageYearFilter === 'all' ? '尚無團號，點右上「+ 新增團號」開始輸入。' : `${manageYearFilter} 年尚無團號，點右上「+ 新增團號」新增（會自動帶入 ${manageYearFilter}-01-01 當預設出發日，之後可自行修改）。`}</div>` );
+
+    return `
+    <div class="card" style="border-left:6px solid ${rc.bg};" ondragover="onTourDragOver(event,this)" ondragleave="onTourDragLeave(event,this)" ondrop="onTourDrop(event,'${tour.id}',this)">
+      ${headerHtml}
+      ${bodyHtml}
+    </div>`;
+  }).join('');
+}
+
+function renderPriceRows() {
+  return (editDraft.priceRows && editDraft.priceRows.length ? editDraft.priceRows.map((row, i) => `
+    <div class="price-row">
+      <input type="number" placeholder="年份" value="${row.year ?? ''}" oninput="editDraft.priceRows[${i}].year=this.value">
+      <input type="number" placeholder="價格(美金)" value="${row.price ?? ''}" oninput="editDraft.priceRows[${i}].price=this.value">
+      <button class="small danger" onclick="removePriceRow(${i})">刪除</button>
+    </div>
+  `).join('') : `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">尚未設定，點下方「+ 新增年度價格」</div>`);
+}
+function addPriceRow() {
+  editDraft.priceRows = editDraft.priceRows || [];
+  editDraft.priceRows.push({ year: new Date().getFullYear() + 1, price: '' });
+  renderTourList();
+}
+function removePriceRow(i) {
+  editDraft.priceRows.splice(i, 1);
+  renderTourList();
+}
+
+function setEditDraftCategory(cat) {
+  editDraft.category = cat;
+  renderTourList();
+}
+
+function renderHotelDeadlineRows() {
+  return (editDraft.hotelDeadlineRows && editDraft.hotelDeadlineRows.length ? editDraft.hotelDeadlineRows.map((row, i) => `
+    <div class="price-row">
+      <input type="text" placeholder="酒店名稱" style="width:170px;" value="${(row.hotelName||'').replace(/"/g,'&quot;')}" oninput="editDraft.hotelDeadlineRows[${i}].hotelName=this.value">
+      <input type="number" placeholder="出發前幾天付訂金" style="width:130px;" value="${row.thresholdDays ?? ''}" oninput="editDraft.hotelDeadlineRows[${i}].thresholdDays=this.value">
+      <input type="number" placeholder="訂金總額(美金)" value="${row.depositAmount ?? ''}" oninput="editDraft.hotelDeadlineRows[${i}].depositAmount=this.value">
+      <button class="small danger" onclick="removeHotelDeadlineRow(${i})">刪除</button>
+    </div>
+  `).join('') : `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">尚未設定，點下方「+ 新增酒店條件」</div>`);
+}
+function addHotelDeadlineRow() {
+  editDraft.hotelDeadlineRows = editDraft.hotelDeadlineRows || [];
+  editDraft.hotelDeadlineRows.push({ hotelName: '', thresholdDays: 90, depositAmount: '' });
+  renderTourList();
+}
+function removeHotelDeadlineRow(i) {
+  editDraft.hotelDeadlineRows.splice(i, 1);
+  renderTourList();
+}
+
+function renderAll() {
+  const scrollY = window.scrollY;
+  document.getElementById('todayLine').textContent = '今天：' + new Date().toISOString().slice(0,10);
+  renderSyncBanner();
+  renderSyncModeControl();
+  renderTabBar();
+  renderTabContent();
+  window.scrollTo(0, scrollY);
+  requestAnimationFrame(() => window.scrollTo(0, scrollY));
+}
+
+function logChange(tour, batch, field, oldValue, newValue) {
+  if (!Array.isArray(state.changeLog)) state.changeLog = [];
+  const oldNum = Number(oldValue), newNum = Number(newValue);
+  state.changeLog.unshift({
+    id: uid(), timestamp: new Date().toISOString(),
+    tourId: tour.id, tourName: tour.name, bor: tour.bor, code: tour.code,
+    batchId: batch.id, depart: batch.depart,
+    field, oldValue, newValue,
+    delta: (isFinite(oldNum) && isFinite(newNum)) ? (newNum - oldNum) : null,
+    source: syncSourceMode
+  });
+  if (state.changeLog.length > 500) state.changeLog.length = 500;
+}
+
+function updateBatch(tourId, batchId, field, value, sourceEl) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  const batch = (tour.batches || []).find(b => b.id === batchId);
+  if (!batch) return;
+  const oldValue = batch[field];
+  batch[field] = value;
+  if ((field === 'sold' || field === 'totalRooms') && String(oldValue) !== String(value)
+      && oldValue !== '' && oldValue !== undefined && oldValue !== null) {
+    logChange(tour, batch, field, oldValue, value);
+  }
+  let returnGuessed = null;
+  if (field === 'depart' && !batch.return) {
+    const guess = guessReturnDate(value, tour);
+    if (guess) { batch.return = guess; returnGuessed = guess; }
+  }
+  persist();
+  if (returnGuessed && sourceEl) {
+    const row = sourceEl.closest('tr');
+    if (row) {
+      const dateInputs = row.querySelectorAll('input[type="date"]');
+      if (dateInputs[1]) dateInputs[1].value = returnGuessed;
+    }
+  }
+}
+
+function quickDateInput(el, tourId, batchId, field) {
+  const digits = el.value.replace(/\D/g, '').slice(0, 8);
+  el.value = digits;
+  if (digits.length === 8) {
+    const formatted = digits.slice(0, 4) + '-' + digits.slice(4, 6) + '-' + digits.slice(6, 8);
+    updateBatch(tourId, batchId, field, formatted, el);
+    const row = el.closest('tr');
+    if (row) {
+      const dateInputs = row.querySelectorAll('input[type="date"]');
+      const isDepart = field === 'depart';
+      if (isDepart && dateInputs[0]) dateInputs[0].value = formatted;
+      if (!isDepart && dateInputs[1]) dateInputs[1].value = formatted;
+    }
+    el.value = '';
+    el.placeholder = '已存入：' + formatted;
+  }
+}
+
+function setLanguage(tourId, batchId, lang, sourceEl) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  const batch = (tour.batches || []).find(b => b.id === batchId);
+  if (!batch) return;
+  batch.isEnglish = (lang === 'en');
+  persist();
+  if (sourceEl) {
+    const td = sourceEl.closest('td');
+    if (td) {
+      const boxes = td.querySelectorAll('input[type=checkbox]');
+      if (boxes[0]) boxes[0].checked = !batch.isEnglish;
+      if (boxes[1]) boxes[1].checked = batch.isEnglish;
+    }
+  }
+}
+
+function setFirstRun(tourId, batchId, checked) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  const batch = (tour.batches || []).find(b => b.id === batchId);
+  if (!batch) return;
+  batch.isFirstRun = !!checked;
+  persist();
+}
+
+function addBatch(tourId) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  if (!tour.batches) tour.batches = [];
+  let defaultDepart = '';
+  if (activeTab === 'manage' && manageYearFilter !== 'all' && /^\d+$/.test(String(manageYearFilter))) {
+    defaultDepart = `${manageYearFilter}-01-01`;
+  } else if (/^\d+$/.test(String(activeTab))) {
+    defaultDepart = `${activeTab}-01-01`;
+  }
+  tour.batches.push({ id: uid(), depart: defaultDepart, return: '', totalRooms: 12, sold: '', isEnglish: false, isFirstRun: false, note: '' });
+  persist();
+  renderAll();
+}
+
+function deleteBatch(tourId, batchId) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  tour.batches = (tour.batches || []).filter(b => b.id !== batchId);
+  persist();
+  renderAll();
+}
+
+function deleteTour(tourId) {
+  if (!confirm('確定要刪除整個團及其所有梯次資料嗎？此動作無法復原。')) return;
+  state.tours = state.tours.filter(t => t.id !== tourId);
+  persist();
+  renderAll();
+}
+
+function startTourEdit(tourId) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  editingTourId = tourId;
+  editDraft = {
+    bor: tour.bor || '',
+    code: tour.code || '',
+    name: tour.name || '',
+    daysNum: parseDaysNum(tour) ?? '',
+    priceRows: Object.entries(tour.pricesByYear || {})
+      .map(([year, price]) => ({ year: Number(year), price }))
+      .sort((a, b) => a.year - b.year),
+    category: tour.category || '歐洲',
+    hotelDeadlineRows: (tour.hotelDeadlines || []).map(h => ({ hotelName: h.hotelName, thresholdDays: h.thresholdDays, depositAmount: h.depositAmount })),
+    noDepositPressure: !!tour.noDepositPressure
+  };
+  renderTourList();
+}
+function cancelTourEdit() {
+  editingTourId = null;
+  editDraft = {};
+  renderTourList();
+}
+function saveTourEdit(tourId) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  if (!editDraft.name || !String(editDraft.name).trim()) { alert('團名不可空白'); return; }
+  tour.bor = editDraft.bor;
+  tour.code = editDraft.code;
+  tour.name = editDraft.name;
+  tour.daysNum = editDraft.daysNum === '' ? '' : Number(editDraft.daysNum);
+  delete tour.days;
+  const pricesByYear = {};
+  (editDraft.priceRows || []).forEach(r => {
+    if (r.year !== '' && r.year !== null && r.year !== undefined) {
+      pricesByYear[String(Number(r.year))] = r.price === '' ? '' : Number(r.price);
+    }
+  });
+  tour.pricesByYear = pricesByYear;
+  tour.category = editDraft.category || '歐洲';
+  tour.hotelDeadlines = (editDraft.hotelDeadlineRows || [])
+    .filter(r => r.hotelName && String(r.hotelName).trim())
+    .map(r => ({
+      id: uid(),
+      hotelName: r.hotelName,
+      thresholdDays: r.thresholdDays === '' || r.thresholdDays === null || r.thresholdDays === undefined ? '' : Number(r.thresholdDays),
+      depositAmount: r.depositAmount === '' || r.depositAmount === null || r.depositAmount === undefined ? '' : Number(r.depositAmount)
+    }));
+  tour.noDepositPressure = !!editDraft.noDepositPressure;
+  editingTourId = null;
+  editDraft = {};
+  persist();
+  renderAll();
+}
+
+let draggedTourId = null;
+function onTourDragStart(e, tourId) {
+  draggedTourId = tourId;
+  e.dataTransfer.effectAllowed = 'move';
+  e.stopPropagation();
+}
+function onTourDragEnd(e) {
+  draggedTourId = null;
+  document.querySelectorAll('.card.tour-drag-over').forEach(el => el.classList.remove('tour-drag-over'));
+}
+function onTourDragOver(e, cardEl) {
+  if (!draggedTourId) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  if (cardEl) cardEl.classList.add('tour-drag-over');
+}
+function onTourDragLeave(e, cardEl) {
+  if (cardEl) cardEl.classList.remove('tour-drag-over');
+}
+function onTourDrop(e, targetTourId, cardEl) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (cardEl) cardEl.classList.remove('tour-drag-over');
+  if (!draggedTourId || draggedTourId === targetTourId) { draggedTourId = null; return; }
+  const fromIdx = state.tours.findIndex(t => t.id === draggedTourId);
+  const toIdx = state.tours.findIndex(t => t.id === targetTourId);
+  draggedTourId = null;
+  if (fromIdx === -1 || toIdx === -1) return;
+  const [moved] = state.tours.splice(fromIdx, 1);
+  state.tours.splice(toIdx, 0, moved);
+  persist();
+  renderTourList();
+}
+
+function lampColorClass(occupancy) {
+  if (occupancy === null) return 'gray';
+  if (occupancy >= 0.8) return 'green';
+  if (occupancy >= 0.5) return 'orange';
+  return 'red';
+}
+
+function computeProductPromotionRanking(year) {
+  const rows = allBatchesFlat().filter(r => yearOf(r.batch.depart) === year && r.info.status === 'active' && regionFilterMatches(r.tour, yearRegionFilter));
+  const byProduct = {};
+  rows.forEach(r => {
+    const key = `${(r.tour.bor || '').toUpperCase()}|${(r.tour.code || '').toUpperCase()}`;
+    if (!byProduct[key]) byProduct[key] = { tour: r.tour, rows: [] };
+    byProduct[key].rows.push(r);
+  });
+  const products = Object.values(byProduct).map(p => {
+    const minDaysLeft = Math.min(...p.rows.map(r => r.info.daysLeft));
+    const hasPressure = !p.tour.noDepositPressure;
+    const depositAmount = p.tour.noDepositPressure ? 0 : (p.tour.hotelDeadlines || []).reduce((s, h) => s + (Number(h.depositAmount) || 0), 0);
+    const remainingSum = p.rows.reduce((s, r) => s + (r.info.remaining || 0), 0);
+    return { tour: p.tour, minDaysLeft, hasPressure, depositAmount, remainingSum, batchCount: p.rows.length };
+  });
+  if (products.length === 0) return [];
+  const maxAmount = Math.max(1, ...products.map(p => p.depositAmount));
+  const daysArr = products.map(p => p.minDaysLeft);
+  const maxDays = Math.max(...daysArr), minDays = Math.min(...daysArr);
+  const daysRange = Math.max(1, maxDays - minDays);
+  products.forEach(p => {
+    const amountNorm = p.depositAmount / maxAmount;
+    const daysNorm = (maxDays - p.minDaysLeft) / daysRange;
+    const pressureNorm = p.hasPressure ? 1 : 0;
+    p.score = Math.round((pressureNorm * 40 + amountNorm * 30 + daysNorm * 30) * 10) / 10;
+  });
+  if (promoSort) {
+    const { key, dir } = promoSort;
+    const val = p => key === 'minDaysLeft' ? p.minDaysLeft : key === 'depositAmount' ? p.depositAmount : p.score;
+    products.sort((a, b) => dir === 'asc' ? val(a) - val(b) : val(b) - val(a));
+  } else {
+    products.sort((a, b) => b.score - a.score);
+  }
+  return products;
+}
+
+function renderYearTab(year) {
+  const rows = allBatchesFlat().filter(r => yearOf(r.batch.depart) === year && regionFilterMatches(r.tour, yearRegionFilter));
+  const showAll = document.getElementById('showAllChk') ? document.getElementById('showAllChk').checked : false;
+
+  const lampData = state.tours.filter(tour => regionFilterMatches(tour, yearRegionFilter)).map(tour => {
+    const tourRows = rows.filter(r => r.tour.id === tour.id);
+    const count = tourRows.length;
+    let totalSum = 0, soldSum = 0, remSum = 0, knownCount = 0;
+    tourRows.forEach(({ batch }) => {
+      const rem = computeRemaining(batch);
+      if (rem !== null) { remSum += rem; knownCount++; totalSum += Number(batch.totalRooms); soldSum += Number(batch.sold || 0); }
+    });
+    const occupancy = knownCount > 0 && totalSum > 0 ? soldSum / totalSum : null;
+    return { tour, count, totalSum, soldSum, remSum, knownCount, occupancy };
+  });
+
+  const sortedLampData = lampData.slice();
+  if (lampSort === 'id') {
+    sortedLampData.sort((a, b) => `${a.tour.bor || ''}${a.tour.code || ''}`.localeCompare(`${b.tour.bor || ''}${b.tour.code || ''}`));
+  } else if (lampSort === 'count') {
+    sortedLampData.sort((a, b) => b.count - a.count);
+  } else if (lampSort === 'remaining') {
+    sortedLampData.sort((a, b) => b.remSum - a.remSum);
+  } else if (lampSort === 'sold') {
+    sortedLampData.sort((a, b) => b.soldSum - a.soldSum);
+  }
+
+  const lamps = sortedLampData.map(({ tour, count, remSum, knownCount, occupancy }) => {
+    if (count === 0) {
+      return `<div class="lamp dim">
+        <div class="lamp-code">${codeTags(tour)}</div>
+        <div class="lamp-name">${tour.name}</div>
+        <div class="lamp-sub">本年度未出團</div>
+      </div>`;
+    }
+    const cls = lampColorClass(occupancy);
+    const sub = knownCount === 0
+      ? '尚未輸入房數'
+      : `剩 ${remSum} 間${occupancy !== null ? '（已售 ' + Math.round(occupancy * 100) + '%）' : ''}`;
+    return `<div class="lamp lit ${cls}">
+      <div class="lamp-code">${codeTags(tour)}</div>
+      <div class="lamp-name">${tour.name}</div>
+      <div class="lamp-count">${count} 團</div>
+      <div class="lamp-sub">${sub}</div>
+    </div>`;
+  }).join('');
+
+  const lampSortBtn = (key, label) => `<button class="small ${lampSort === key ? 'primary' : ''}" onclick="setLampSort('${key}')">${label}</button>`;
+
+  const productRanking = computeProductPromotionRanking(year);
+  const topPushHtml = productRanking.length === 0
+    ? `<div class="empty-hint">目前沒有足夠資料算出促銷重點（需要出發日＋房數＋已販售）。</div>`
+    : `<table>
+        <thead><tr><th>排名</th><th>產品</th>${promoSortTh('最少剩餘天數', 'minDaysLeft')}<th>訂金壓力</th>${promoSortTh('訂金總額(美金)', 'depositAmount')}${promoSortTh('加權分數', 'score')}</tr></thead>
+        <tbody>${productRanking.map((p, i) => `<tr>
+          <td>${i + 1}</td>
+          <td>${codeTags(p.tour)}${p.tour.name}</td>
+          <td>${p.minDaysLeft} 天</td>
+          <td>${p.hasPressure ? '<span class="badge deposit-warn">是</span>' : '<span class="badge deposit-ok">否</span>'}</td>
+          <td>${p.depositAmount ? 'US$' + p.depositAmount.toLocaleString() : '—'}</td>
+          <td>${p.score}</td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+
+  const container = document.getElementById('tabContent');
+  container.innerHTML = `
+    <div class="section-head">
+      <h2>${year} 年出團總覽</h2>
+      <div class="toolbar">
+        <span class="sub" style="margin:0;">排序：</span>
+        ${lampSortBtn('id', '團號ID')}${lampSortBtn('count', '團數')}${lampSortBtn('remaining', '剩餘間數')}${lampSortBtn('sold', '已售')}
+        ${lampSort ? `<button class="small" onclick="setLampSort(null)">還原預設順序</button>` : ''}
+      </div>
+    </div>
+    <div class="section-head" style="margin-top:-8px;">
+      <div class="toolbar"><span class="sub" style="margin:0;">顯示部門：</span>${renderRegionFilterButtons(yearRegionFilter, 'setYearRegionFilter')}</div>
+    </div>
+    <div class="lamp-grid">${lamps}</div>
+    <div class="section-head">
+      <h2>📅 ${year} 年整年度重疊表（比較哪個月團數較多）</h2>
+    </div>
+    <div class="section-head" style="margin-top:-8px;">
+      <div class="toolbar"><span class="sub" style="margin:0;">顯示部門：</span>${renderRegionFilterButtons(yearRegionFilter, 'setYearRegionFilter')}</div>
+    </div>
+    <div style="margin-bottom:20px;">
+      ${buildYearHeatmap(year)}
+      <div class="sub" style="margin-top:6px;">數字＝該月「出發日」落在此月份的團號數（跨月的梯次只算出發當月，不會重複算進回程經過的月份）。顏色越深代表當月越多團同時出發；「當月已售率」列的底色：紅＝低於50%、黃＝50–79%、綠＝80–99%、深綠＝100%已售完。</div>
+    </div>
+    <div class="section-head">
+      <h2>🔥 ${year} 年促銷重點（依產品加權排序）</h2>
+      <div class="toolbar">
+        ${promoSort ? `<button class="small" onclick="resetPromoSort()">還原預設排序(加權分數)</button>` : ''}
+      </div>
+    </div>
+    <div class="section-head" style="margin-top:-8px;">
+      <div class="toolbar"><span class="sub" style="margin:0;">顯示部門：</span>${renderRegionFilterButtons(yearRegionFilter, 'setYearRegionFilter')}</div>
+    </div>
+    <div class="card" style="margin-bottom:20px;">
+      ${topPushHtml}
+      <div class="sub" style="margin-top:8px;margin-bottom:0;">加權分數（滿分100）＝訂金壓力(是/否，佔40分，預設「是」除非勾選無訂金壓力) + 訂金總額(佔30分，依目前資料中最高金額正規化) + 最少剩餘天數(佔30分，天數越少分數越高，依目前資料範圍正規化)。同一產品代號（bor+code）只算一筆，取該產品所有尚在銷售中的梯次裡剩餘天數最少者。點「最少剩餘天數／訂金總額／加權分數」欄位標題可個別排序。</div>
+    </div>
+    <div class="section-head">
+      <h2>🎯 ${year} 年宣傳優先建議</h2>
+      <div class="toolbar">
+        <label class="chk"><input type="checkbox" id="showAllChk" ${showAll ? 'checked' : ''}> 顯示已額滿 / 已出發的團號</label>
+        <button class="small" onclick="resetSort()">還原預設排序</button>
+        <button class="small" id="exportCsvBtn">匯出 CSV</button>
+      </div>
+    </div>
+    <div class="section-head" style="margin-top:-8px;">
+      <div class="toolbar"><span class="sub" style="margin:0;">顯示部門：</span>${renderRegionFilterButtons(yearRegionFilter, 'setYearRegionFilter')}</div>
+    </div>
+    ${dashboardTableHtml(rows, showAll, true)}
+  `;
+  document.getElementById('showAllChk').addEventListener('change', renderAll);
+  document.getElementById('exportCsvBtn').addEventListener('click', () => exportCsv(rows));
+}
+
+function pearson(xs, ys) {
+  const n = xs.length;
+  if (n < 3) return null;
+  const mx = xs.reduce((a, b) => a + b, 0) / n;
+  const my = ys.reduce((a, b) => a + b, 0) / n;
+  let num = 0, dx2 = 0, dy2 = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = xs[i] - mx, dy = ys[i] - my;
+    num += dx * dy; dx2 += dx * dx; dy2 += dy * dy;
+  }
+  const den = Math.sqrt(dx2 * dy2);
+  return den === 0 ? null : num / den;
+}
+function interpretR(r) {
+  if (r === null) return '資料不足（至少需要 3 筆同時有數值的梯次）';
+  const abs = Math.abs(r);
+  const strength = abs < 0.2 ? '幾乎無關' : abs < 0.4 ? '弱相關' : abs < 0.6 ? '中度相關' : abs < 0.8 ? '高度相關' : '非常高相關';
+  const dir = r < 0 ? '負相關（數值越大，已售率越低）' : '正相關（數值越大，已售率越高）';
+  return `r = ${r.toFixed(2)}（${strength}，${dir}）`;
+}
+
+function renderAnalysis() {
+  const all = allBatchesFlat();
+  const withRooms = all.filter(r => !r.batch.isFirstRun && r.batch.totalRooms !== '' && r.batch.totalRooms !== null && r.batch.totalRooms !== undefined && Number(r.batch.totalRooms) > 0);
+  const withPrice = withRooms.filter(r => {
+    const p = getPrice(r.tour, yearOf(r.batch.depart));
+    return p !== '' && p !== null && p !== undefined && isFinite(Number(p));
+  });
+  const withDate = withRooms.filter(r => parseDateUTC(r.batch.depart));
+  const withDays = withRooms.filter(r => parseDaysNum(r.tour) !== null);
+
+  const occOf = r => (Number(r.batch.sold || 0) / Number(r.batch.totalRooms)) * 100;
+  const priceOf = r => Number(getPrice(r.tour, yearOf(r.batch.depart)));
+
+  const rPrice = pearson(withPrice.map(priceOf), withPrice.map(occOf));
+  const rMonth = pearson(withDate.map(r => parseDateUTC(r.batch.depart).getUTCMonth() + 1), withDate.map(occOf));
+  const rDays = pearson(withDays.map(r => parseDaysNum(r.tour)), withDays.map(occOf));
+
+  const container = document.getElementById('tabContent');
+
+  if (withRooms.length < 3) {
+    container.innerHTML = `
+      <div class="section-head"><h2>📊 銷售分析</h2></div>
+      <div class="empty-hint">目前資料不足，請至少為 3 個梯次填上「房數」「已販售」，並在「團期資料管理」的編輯畫面設定「年度價格」，才能看到完整分析（價格 vs 已售率、月份 vs 已售率、天數 vs 已售率）。</div>
+    `;
+    return;
+  }
+
+  const byMonth = {};
+  withDate.forEach(r => {
+    const m = parseDateUTC(r.batch.depart).getUTCMonth() + 1;
+    if (!byMonth[m]) byMonth[m] = [];
+    byMonth[m].push(occOf(r));
+  });
+  const monthRows = Object.keys(byMonth).map(Number).sort((a, b) => a - b).map(m => {
+    const arr = byMonth[m];
+    const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+    return { month: m, count: arr.length, avg };
+  });
+
+  let bucketRowsHtml = '<tr><td colspan="4" style="text-align:center;color:var(--muted);">資料不足（需至少 3 筆有價格與房數的梯次）</td></tr>';
+  if (withPrice.length >= 3) {
+    const sorted = [...withPrice].sort((a, b) => priceOf(a) - priceOf(b));
+    const n = sorted.length;
+    const bucketSize = Math.ceil(n / 3);
+    const buckets = [sorted.slice(0, bucketSize), sorted.slice(bucketSize, bucketSize * 2), sorted.slice(bucketSize * 2)];
+    const labels = ['低價位', '中價位', '高價位'];
+    bucketRowsHtml = buckets.map((b, i) => {
+      if (b.length === 0) return '';
+      const prices = b.map(priceOf);
+      const min = Math.min(...prices), max = Math.max(...prices);
+      const avgOcc = b.reduce((s, r) => s + occOf(r), 0) / b.length;
+      const revenue = b.reduce((s, r) => s + priceOf(r) * Number(r.batch.sold || 0), 0);
+      return `<tr><td>${labels[i]}（US$${min.toLocaleString()}~US$${max.toLocaleString()}）</td><td>${b.length}</td><td>${avgOcc.toFixed(1)}%</td><td>US$${revenue.toLocaleString()}</td></tr>`;
+    }).join('');
+  }
+
+  const years = collectYears();
+  const revRows = years.map(y => {
+    const yBatches = withPrice.filter(r => yearOf(r.batch.depart) === y);
+    if (yBatches.length === 0) return null;
+    const revenue = yBatches.reduce((s, r) => s + priceOf(r) * Number(r.batch.sold || 0), 0);
+    const potential = yBatches.reduce((s, r) => s + priceOf(r) * Number(r.batch.totalRooms), 0);
+    return { y, revenue, potential, count: yBatches.length };
+  }).filter(Boolean);
+
+  container.innerHTML = `
+    <div class="section-head"><h2>📊 銷售分析：價格／月份／天數 與已售率的關係</h2></div>
+    <div class="assumption">已售率 = 已販售 ÷ 房數。相關係數（r）介於 -1 ~ 1，用來初步觀察是否有關聯，不代表絕對因果關係，團數越多結果越可靠。標記為「首發團」的團號已排除在此分析之外，避免第一次出團的不穩定銷售狀況拉低參考價值。金額皆為美金。</div>
+    <div class="corr-cards">
+      <div class="corr-card"><div class="title">價格(美金) vs 已售率</div><div class="value">${interpretR(rPrice)}</div></div>
+      <div class="corr-card"><div class="title">出發月份 vs 已售率</div><div class="value">${interpretR(rMonth)}</div></div>
+      <div class="corr-card"><div class="title">旅遊天數 vs 已售率</div><div class="value">${interpretR(rDays)}</div></div>
+    </div>
+    <div class="analysis-grid">
+      <div class="chart-box">
+        <h3>價格(美金) vs 已售率（每點 = 一個梯次）</h3>
+        <div class="chart-canvas-wrap"><canvas id="priceScatter"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <h3>各月份平均已售率</h3>
+        <div class="chart-canvas-wrap"><canvas id="monthBar"></canvas></div>
+      </div>
+    </div>
+    <div class="section-head"><h2>價位分級表現</h2></div>
+    <table>
+      <thead><tr><th>價位區間</th><th>團數</th><th>平均已售率</th><th>已收入合計(美金)</th></tr></thead>
+      <tbody>${bucketRowsHtml}</tbody>
+    </table>
+    <div class="section-head" style="margin-top:20px;"><h2>年度營收（客人已花費金額，美金）</h2></div>
+    <table>
+      <thead><tr><th>年度</th><th>已售團數</th><th>已收入(美金)</th><th>滿團潛在營收(美金)</th></tr></thead>
+      <tbody>${revRows.length ? revRows.map(r => `<tr><td>${r.y}</td><td>${r.count}</td><td>US$${r.revenue.toLocaleString()}</td><td>US$${r.potential.toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);">尚無含價格的梯次資料</td></tr>'}</tbody>
+    </table>
+  `;
+
+  if (withPrice.length >= 1 && window.Chart) {
+    const ctx = document.getElementById('priceScatter');
+    if (priceChartInstance) priceChartInstance.destroy();
+    priceChartInstance = new Chart(ctx, {
+      type: 'scatter',
+      data: { datasets: [{ label: '梯次', data: withPrice.map(r => ({ x: priceOf(r), y: occOf(r) })), backgroundColor: '#2563eb' }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { title: { display: true, text: '價格(美金)' } },
+          y: { title: { display: true, text: '已售率 %' }, min: 0, max: 100 }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+  if (monthRows.length >= 1 && window.Chart) {
+    const ctx2 = document.getElementById('monthBar');
+    if (monthChartInstance) monthChartInstance.destroy();
+    monthChartInstance = new Chart(ctx2, {
+      type: 'bar',
+      data: { labels: monthRows.map(r => r.month + '月'), datasets: [{ label: '平均已售率 %', data: monthRows.map(r => r.avg), backgroundColor: '#ea580c' }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { y: { min: 0, max: 100 } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+}
+
+const LAUNCH_COLUMNS = [
+  ['banner', 'Banner'], ['map', 'Map'], ['highlights', '精彩特色'], ['valueExp', '超值體驗'],
+  ['dailyItinerary', '每日行程'], ['hotels', '精選住宿'], ['beforeBooking', '報名前必讀'],
+  ['dateAndFee', '日期/團費'], ['gotRooms', '拿房'], ['quote', '報價'], ['sop', 'SOP']
+];
+let activeLaunchYear = DEFAULT_LAUNCH_YEAR;
+const MONTH_LABELS_SHORT = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+function remarkBadgeClass(text) {
+  if (!text) return '';
+  if (text.includes('已上線')) return 'rb-live';
+  if (text.includes('暫停')) return 'rb-paused';
+  if (text.includes('維修')) return 'rb-fix';
+  if (text.includes('開發') || text.includes('拿房')) return 'rb-progress';
+  return 'rb-other';
+}
+
+function getLaunch(tour, year) {
+  if (!tour.launchByYear) tour.launchByYear = {};
+  if (!tour.launchByYear[year]) tour.launchByYear[year] = defaultLaunch();
+  return tour.launchByYear[year];
+}
+function isLaunchComplete(launch) {
+  return LAUNCH_COLUMNS.every(([field]) => launch[field]);
+}
+
+function toggleLaunchCheck(tourId, field, checked, sourceEl) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  const launch = getLaunch(tour, activeLaunchYear);
+  launch[field] = checked;
+  persist();
+  if (sourceEl) {
+    const row = sourceEl.closest('tr');
+    if (row) row.classList.toggle('launch-complete-row', isLaunchComplete(launch));
+  }
+}
+
+function updateLaunchText(tourId, field, value, sourceEl) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  const launch = getLaunch(tour, activeLaunchYear);
+  launch[field] = value;
+  persist();
+  if (field === 'remark' && sourceEl) {
+    const wrap = sourceEl.closest('td');
+    if (wrap) {
+      const badge = wrap.querySelector('.remark-badge');
+      if (badge) {
+        badge.className = 'remark-badge ' + remarkBadgeClass(value);
+        badge.textContent = value;
+      }
+    }
+  }
+}
+
+function toggleActiveMonth(tourId, monthIdx, checked) {
+  const tour = state.tours.find(t => t.id === tourId);
+  if (!tour) return;
+  if (!Array.isArray(tour.activeMonths) || tour.activeMonths.length !== 12) tour.activeMonths = new Array(12).fill(false);
+  tour.activeMonths[monthIdx] = checked;
+  persist();
+  renderLaunchTab();
+}
+
+function switchLaunchYear(year) {
+  activeLaunchYear = year;
+  renderLaunchTab();
+}
+function addLaunchYear() {
+  const input = prompt('新增哪一個年度的上線進度子項目？（例如 2029）');
+  if (!input || !/^\d{4}$/.test(input.trim())) { if (input !== null) alert('請輸入 4 碼年份'); return; }
+  activeLaunchYear = input.trim();
+  state.tours.forEach(t => getLaunch(t, activeLaunchYear));
+  persist();
+  renderLaunchTab();
+}
+
+function launchYearsAvailable() {
+  const years = new Set([DEFAULT_LAUNCH_YEAR]);
+  state.tours.forEach(t => Object.keys(t.launchByYear || {}).forEach(y => years.add(y)));
+  return Array.from(years).sort();
+}
+
+function renderLaunchTab() {
+  const container = document.getElementById('tabContent');
+
+  const groups = [];
+  const groupIndex = {};
+  state.tours.forEach(tour => {
+    const cat = tour.category || '未分類';
+    if (!(cat in groupIndex)) {
+      groupIndex[cat] = groups.length;
+      groups.push({ category: cat, tours: [] });
+    }
+    groups[groupIndex[cat]].tours.push(tour);
+  });
+
+  const groupRowsHtml = groups.map(g => {
+    const rc = regionColor(g.category);
+    const subHeaderRow = `<tr class="launch-subheader-row"><th class="launch-name-th" style="background:${rc.light};">產品</th><th style="background:${rc.light};">Remark</th>${LAUNCH_COLUMNS.map(([, label]) => `<th style="background:${rc.light};">${label}</th>`).join('')}<th style="background:${rc.light};">預計上線</th></tr>`;
+    const catHeader = `<tr class="category-row"><td colspan="${3 + LAUNCH_COLUMNS.length}" style="background:${rc.bg};color:${rc.text};">${g.category}</td></tr>` + subHeaderRow;
+    const rows = g.tours.map(tour => {
+      const launch = getLaunch(tour, activeLaunchYear);
+      const complete = isLaunchComplete(launch);
+      const checkCells = LAUNCH_COLUMNS.map(([field]) => `
+        <td><input type="checkbox" ${launch[field] ? 'checked' : ''} onchange="toggleLaunchCheck('${tour.id}','${field}',this.checked,this)"></td>
+      `).join('');
+      return `<tr class="${complete ? 'launch-complete-row' : ''}">
+        <td class="launch-name-cell">${codeTags(tour)}${tour.name}</td>
+        <td>
+          <input type="text" class="launch-remark-input" value="${(launch.remark||'').replace(/"/g,'&quot;')}" placeholder="狀態備註" oninput="updateLaunchText('${tour.id}','remark',this.value,this)">
+          <span class="remark-badge ${remarkBadgeClass(launch.remark)}">${launch.remark || ''}</span>
+        </td>
+        ${checkCells}
+        <td><input type="text" class="launch-expected-input" value="${(launch.expectedLaunch||'').replace(/"/g,'&quot;')}" placeholder="預計上線" onchange="updateLaunchText('${tour.id}','expectedLaunch',this.value,this)"></td>
+      </tr>`;
+    }).join('');
+    return catHeader + rows;
+  }).join('');
+
+  const yearTabsHtml = launchYearsAvailable().map(y =>
+    `<button class="small ${y === activeLaunchYear ? 'primary' : ''}" onclick="switchLaunchYear('${y}')">${y}</button>`
+  ).join('');
+
+  const heatRows = state.tours.filter(tour => regionFilterMatches(tour, launchHeatmapRegionFilter)).map(tour => {
+    const months = Array.isArray(tour.activeMonths) ? tour.activeMonths : new Array(12).fill(false);
+    const rc = regionColor(tour.category);
+    const cells = months.map((on, i) => `<td class="${on ? 'hm-cell-2' : 'hm-cell-0'}" style="cursor:pointer;" onclick="toggleActiveMonth('${tour.id}',${i},${!on})" title="點擊切換">${on ? '●' : ''}</td>`).join('');
+    return `<tr><td class="hm-name" style="background:${rc.light};border-left:4px solid ${rc.bg};">${codeTags(tour)}${tour.name}</td>${cells}</tr>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="section-head">
+      <h2>🚀 ${activeLaunchYear} 上線進度（全公司產品線）</h2>
+      <div class="toolbar">
+        <span class="sub" style="margin:0;">年度子項目：</span>
+        ${yearTabsHtml}
+        <button class="small" onclick="addLaunchYear()">+ 新增年度</button>
+        <button id="toggleAddProductBtn">+ 新增產品</button>
+      </div>
+    </div>
+    <div class="add-tour-form" id="addProductForm">
+      <div class="row">
+        <input class="field-w-bor" id="newProductCode" placeholder="產品代碼 (如 SPF)">
+        <input class="field-w-name" id="newProductName" placeholder="團名（可先留白，之後在團期資料管理補上）">
+        <input class="field-w-bor" id="newProductCategory" placeholder="分類 (如 歐洲)" value="歐洲">
+      </div>
+      <div class="row">
+        <button class="primary" id="saveProductBtn">新增這個產品</button>
+        <button id="cancelProductBtn">取消</button>
+      </div>
+    </div>
+    <div class="heatmap-wrap">
+      <table class="launch-table">
+        <tbody>${groupRowsHtml}</tbody>
+      </table>
+    </div>
+    <div class="sub" style="margin-top:10px;">打勾代表該項目已完成；全部打勾的整列會變成綠色底表示「已完成」。Remark 會依關鍵字自動上色（含「已上線」＝黃底、「暫停」＝灰底、其他為藍字）。這份清單跟「團期資料管理」共用同一批產品，新增/改名可以在任一邊做；地區分類建議直接到「團期資料管理」編輯畫面設定，這邊會自動同步分組。每個分類（歐洲/非洲/紐澳/中國/日本/亞洲）都是「橘色分類列」＋「欄位名稱列」成對出現。</div>
+
+    <div class="section-head" style="margin-top:26px;">
+      <h2>📊 全年度出團月份總覽（點格子切換該月是否出團）</h2>
+      <div class="toolbar"><span class="sub" style="margin:0;">顯示部門：</span>${renderRegionFilterButtons(launchHeatmapRegionFilter, 'setLaunchHeatmapRegionFilter')}</div>
+    </div>
+    <div class="heatmap-wrap">
+      <table class="heatmap-table">
+        <thead><tr><th>產品</th>${MONTH_LABELS_SHORT.map(m => `<th>${m}</th>`).join('')}</tr></thead>
+        <tbody>${heatRows}</tbody>
+      </table>
+    </div>
+    <div class="sub" style="margin-top:6px;">這張圖是手動標記「這個產品大概哪幾個月出團」，跟「團期資料管理」裡實際輸入的出發日期無關（因為很多新產品還沒有實際梯次資料）——點格子就能切換。</div>
+  `;
+
+  document.getElementById('toggleAddProductBtn').addEventListener('click', () => {
+    document.getElementById('addProductForm').classList.toggle('open');
+  });
+  document.getElementById('cancelProductBtn').addEventListener('click', () => {
+    document.getElementById('addProductForm').classList.remove('open');
+  });
+  document.getElementById('saveProductBtn').addEventListener('click', () => {
+    const code = document.getElementById('newProductCode').value.trim();
+    const name = document.getElementById('newProductName').value.trim();
+    const category = document.getElementById('newProductCategory').value.trim() || '未分類';
+    if (!code) { alert('請至少輸入產品代碼'); return; }
+    const launchByYear = {};
+    launchByYear[activeLaunchYear] = defaultLaunch();
+    state.tours.push({
+      id: uid(), bor: code, code: '', name: name || code, daysNum: '', category,
+      pricesByYear: {}, batches: [], launchByYear, activeMonths: new Array(12).fill(false), hotelDeadlines: [], noDepositPressure: false
+    });
+    persist();
+    renderAll();
+  });
+}
+
+function fieldLabel(field) {
+  return field === 'sold' ? '已售' : field === 'totalRooms' ? '房數' : field;
+}
+
+function updateChangeLogNote(weekKey, value) {
+  if (!state.changeLogNotes || typeof state.changeLogNotes !== 'object') state.changeLogNotes = {};
+  state.changeLogNotes[weekKey] = value;
+  persist();
+}
+
+function deleteChangeLogEntry(entryId) {
+  if (!confirm('確定要刪除這筆異動紀錄嗎？此動作無法復原（只會刪除紀錄，不會改動目前的已售/房數數字）。')) return;
+  state.changeLog = (state.changeLog || []).filter(e => e.id !== entryId);
+  persist();
+  renderChangeLogTab();
+}
+
+function toggleChangeLogWeek(key) {
+  if (collapsedChangeLogWeeks.has(key)) collapsedChangeLogWeeks.delete(key);
+  else collapsedChangeLogWeeks.add(key);
+  renderChangeLogTab();
+}
+
+function renderChangeLogTab() {
+  const container = document.getElementById('tabContent');
+  const log = Array.isArray(state.changeLog) ? state.changeLog : [];
+  if (!state.changeLogNotes || typeof state.changeLogNotes !== 'object') state.changeLogNotes = {};
+
+  // 依部門篩選（跟團期資料管理共用同一套 REGION_FILTER_OPTIONS）以及異動類型篩選
+  // （已售異動／房數調整）：透過 bor+code 反查該筆紀錄所屬的團的地區分類來比對部門，
+  // 異動類型則直接比對 e.field。兩個篩選同時套用在週彙整表與詳細逐筆記錄兩張表。
+  const filteredLog = log.filter(e => {
+    const t = findTourByBorCode(e.bor, e.code);
+    const regionOk = regionFilterMatches({ category: t ? (t.category || '') : '' }, changeLogRegionFilter);
+    const fieldOk = changeLogFieldFilter === 'all' || e.field === changeLogFieldFilter;
+    return regionOk && fieldOk;
+  });
+
+  const weekMap = {};
+  filteredLog.forEach(e => {
+    const dt = new Date(e.timestamp);
+    if (isNaN(dt.getTime())) return;
+    const { key, label, monday } = changeLogWeekOf(dt);
+    if (!weekMap[key]) weekMap[key] = { label, monday, entries: [], netDeltaSold: 0, netDeltaRooms: 0 };
+    weekMap[key].entries.push(e);
+    if (isFinite(e.delta)) {
+      if (e.field === 'sold') weekMap[key].netDeltaSold += Number(e.delta);
+      else if (e.field === 'totalRooms') weekMap[key].netDeltaRooms += Number(e.delta);
+    }
+  });
+  const weeks = Object.entries(weekMap).sort((a, b) => b[1].monday - a[1].monday);
+
+  // 每一週都可以獨立折疊（collapsedChangeLogWeeks，用週的 key 記錄）：收合時只留
+  // 週間/已售異動/房數調整這三個摘要欄位，異動明細清單跟備註欄先隱藏起來，方便
+  // 一次看很多週的彙整表時不會被落落長的明細洗版；點週間前面的▶/▼即可展開。
+  const weekRowsHtml = weeks.length === 0
+    ? `<tr><td colspan="5"><div class="empty-hint">目前還沒有任何異動紀錄。等同步或手動修改「已售/房數」之後，這裡會依週自動整理成彙整表。</div></td></tr>`
+    : weeks.map(([key, w]) => {
+        const isCollapsed = collapsedChangeLogWeeks.has(key);
+        const detailHtml = w.entries.map(e => {
+          const code = tourBatchCode({ bor: e.bor, code: e.code }, e.depart);
+          const fieldTag = e.field === 'sold' ? '已售' : '房數';
+          const deltaText = (e.delta === null || e.delta === undefined) ? '' : (e.delta > 0 ? ` +${e.delta}` : e.delta < 0 ? ` ${e.delta}` : ' ±0');
+          return `<div>${code} ${fieldTag}${deltaText}</div>`;
+        }).join('');
+        const noteVal = (state.changeLogNotes[key] || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const soldCls = w.netDeltaSold > 0 ? 'delta-pos' : w.netDeltaSold < 0 ? 'delta-neg' : 'delta-zero';
+        const soldText = (w.netDeltaSold > 0 ? '+' : '') + w.netDeltaSold + ' 間';
+        const roomsCls = w.netDeltaRooms > 0 ? 'delta-pos' : w.netDeltaRooms < 0 ? 'delta-neg' : 'delta-zero';
+        const roomsText = (w.netDeltaRooms > 0 ? '+' : '') + w.netDeltaRooms + ' 間';
+        const toggleBtn = `<button class="small" onclick="toggleChangeLogWeek('${key}')" style="margin-right:6px;" title="展開/摺疊">${isCollapsed ? '▶' : '▼'}</button>`;
+        const detailCell = isCollapsed
+          ? `<span class="sub" style="margin:0;cursor:pointer;" onclick="toggleChangeLogWeek('${key}')">共 ${w.entries.length} 筆異動（點展開查看明細）</span>`
+          : detailHtml;
+        const noteCell = isCollapsed
+          ? ''
+          : `<textarea class="changelog-note-textarea" placeholder="備註（如廣告成效，資料多可拖右下角放大）" onchange="updateChangeLogNote('${key}', this.value)">${noteVal}</textarea>`;
+        return `<tr>
+          <td>${toggleBtn}${w.label}</td>
+          <td class="${soldCls}">${soldText}</td>
+          <td class="${roomsCls}">${roomsText}</td>
+          <td>${detailCell}</td>
+          <td>${noteCell}</td>
+        </tr>`;
+      }).join('');
+
+  const flatRowsHtml = filteredLog.length === 0
+    ? `<tr><td colspan="7"><div class="empty-hint">尚無逐筆紀錄。</div></td></tr>`
+    : filteredLog.map(e => {
+        const deltaCls = e.delta > 0 ? 'delta-pos' : e.delta < 0 ? 'delta-neg' : 'delta-zero';
+        const deltaText = e.delta === null || e.delta === undefined ? '—' : (e.delta > 0 ? `+${e.delta}` : String(e.delta));
+        const dt = new Date(e.timestamp);
+        const dtText = isNaN(dt.getTime()) ? (e.timestamp || '') : dt.toLocaleString('zh-TW', { hour12: false });
+        const code = tourBatchCode({ bor: e.bor, code: e.code }, e.depart);
+        const srcBadge = e.source === 'auto' ? `<span class="badge auto">🤖自動</span>` : `<span class="badge manual">🖐手動</span>`;
+        const opCell = e.source === 'auto' ? '' : `<button class="small danger" onclick="deleteChangeLogEntry('${e.id}')">刪除</button>`;
+        return `<tr>
+          <td class="cl-time">${dtText}</td>
+          <td>${code}</td>
+          <td>${fieldLabel(e.field)}</td>
+          <td>${e.oldValue} → ${e.newValue}</td>
+          <td class="${deltaCls}">${deltaText}</td>
+          <td>${srcBadge}</td>
+          <td>${opCell}</td>
+        </tr>`;
+      }).join('');
+
+  container.innerHTML = `
+    <div class="section-head">
+      <h2>📜 訂單異動日誌（依週彙整）</h2>
+      <div class="toolbar"><span class="sub" style="margin:0;">顯示部門：</span>${renderRegionFilterButtons(changeLogRegionFilter, 'setChangeLogRegionFilter')}</div>
+    </div>
+    <div class="section-head" style="margin-top:-8px;">
+      <div class="toolbar"><span class="sub" style="margin:0;">異動類型：</span>${renderFieldFilterButtons(changeLogFieldFilter, 'setChangeLogFieldFilter')}</div>
+    </div>
+    <table class="changelog-table">
+      <thead><tr><th>週間</th><th>已售異動（訂單增減）</th><th>房數調整（配額增減）</th><th>異動明細（團號）</th><th>備註</th></tr></thead>
+      <tbody>${weekRowsHtml}</tbody>
+    </table>
+    <div class="sub" style="margin-top:6px;margin-bottom:20px;">點每列「週間」前面的▶/▼可以個別折疊/展開該週（收合時只留已售異動/房數調整摘要，異動明細跟備註先隱藏，方便一次瀏覽很多週）。「已售異動」只加總已售(訂單)的變動、「房數調整」只加總房數配額的變動，兩者分開看才不會搞混一週到底賣了多少單；正數(綠)＝淨增加、負數(紅)＝淨減少。週間結算規則：週一同步跑的資料算「上一週」的結案（上週一～上週日），週二到週日的資料才算「本週」，這樣週一一早就能看到上週的完整報表，不用等到週五。團號格式＝地區代碼＋出發年(2碼)＋月(1-9直接用1個數字、10/11/12用A/B/C)＋日(2碼)＋代號首碼，例如 PSP27415G；備註欄位可上下拖曳調整高度，方便寫比較多內容，會自動存檔同步給大家看。</div>
+
+    <div class="section-head"><h2>詳細逐筆記錄</h2></div>
+    <div class="section-head" style="margin-top:-8px;">
+      <div class="toolbar"><span class="sub" style="margin:0;">顯示部門：</span>${renderRegionFilterButtons(changeLogRegionFilter, 'setChangeLogRegionFilter')}</div>
+    </div>
+    <div class="section-head" style="margin-top:-8px;">
+      <div class="toolbar"><span class="sub" style="margin:0;">異動類型：</span>${renderFieldFilterButtons(changeLogFieldFilter, 'setChangeLogFieldFilter')}</div>
+    </div>
+    <table class="changelog-table">
+      <thead><tr><th>時間</th><th>團號</th><th>欄位</th><th>舊值 → 新值</th><th>增減</th><th>來源</th><th>操作</th></tr></thead>
+      <tbody>${flatRowsHtml}</tbody>
+    </table>
+    <div class="sub" style="margin-top:6px;">手動登打的紀錄可以直接刪除（比較不保證可靠，例如誤觸或測試資料）；自動同步產生的紀錄不提供刪除，保留完整的後台同步歷史。</div>
+  `;
+}
+
+function renderTabContent() {
+  if (activeTab === 'manage') renderManageTab();
+  else if (activeTab === 'analysis') renderAnalysis();
+  else if (activeTab === 'launch') renderLaunchTab();
+  else if (activeTab === 'changelog') renderChangeLogTab();
+  else renderYearTab(Number(activeTab));
+}
+
+function exportCsv(rows) {
+  const header = ['團代號','團名','出發日','回程日','剩餘天數','房數','已販售','剩餘房數','價格(美金)','促銷急迫指數','酒店訂金期限','類型','首發團','宣傳建議','備註'];
+  const lines = [header.join(',')];
+  rows.forEach(({ tour, batch, info }) => {
+    let advice = '';
+    if (info.status === 'active') advice = tierLabel(info.tier);
+    else if (info.status === 'full') advice = '已額滿';
+    else if (info.status === 'past') advice = '已出發';
+    else if (info.status === 'noRoomData') advice = '尚未輸入房數';
+    const price = getPrice(tour, yearOf(batch.depart));
+    const hd = computeHotelDeadlineInfo(tour, batch);
+    const hdText = tour.noDepositPressure ? '無訂金壓力' : (hd ? `${hd.hotelName} ${hd.daysToDeadline < 0 ? '已逾期' + (-hd.daysToDeadline) + '天' : '剩' + hd.daysToDeadline + '天'}` : '有訂金壓力(未輸入酒店條件)');
+    const line = [
+      `${tour.bor} ${tour.code}`,
+      tour.name,
+      batch.depart || '',
+      batch.return || '',
+      info.daysLeft ?? '',
+      batch.totalRooms ?? '',
+      batch.sold ?? '',
+      info.remaining ?? '',
+      price,
+      info.urgencyIndex !== null && info.urgencyIndex !== undefined ? info.urgencyIndex.toFixed(1) : '',
+      hdText,
+      batch.isEnglish ? '英文團' : '中文團',
+      batch.isFirstRun ? '是' : '',
+      advice,
+      batch.note || ''
+    ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+    lines.push(line);
+  });
+  const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'tour_sales_dashboard_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+renderAll();
+initSupabase();
+</script>
+</body>
+</html>
